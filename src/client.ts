@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { createConnection, type Socket } from 'node:net'
 import { encodeFrame, FrameDecoder } from './protocol/frame.js'
-import { cmd, parseMessage, type RocrailEvent } from './protocol/messages.js'
+import { cmd, parseMessage } from './protocol/messages.js'
 
 export type ClientStatus = 'connecting' | 'ok' | 'disconnected'
 
