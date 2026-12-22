@@ -86,7 +86,7 @@ test('arrow_icon draws the chosen arrow (M-8)', () => {
 	const ctx = testCtx()
 	const r = advanced(ctx, 'arrow_icon', { arrow: 'down' })
 	expect(r.imageBuffer).toBe(drawArrow({ width: 72, height: 72 }, 'down').buffer.toString('base64'))
-	expect(r.imageBufferPosition).toMatchObject({ x: 14, y: 25, width: 43 })
+	expect(r.imageBufferPosition).toMatchObject({ x: 22, y: 42, width: 29, height: 23 })
 })
 
 test('unknown loco gives no image (M-8)', () => {

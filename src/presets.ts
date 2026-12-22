@@ -34,7 +34,7 @@ function button(
 	return {
 		type: 'simple',
 		name,
-		style: { text, size: 'auto', color, bgcolor, show_topbar: false, ...style },
+		style: { text, size: 'auto', color, bgcolor, ...style },
 		steps: [{ down: [], up: [], ...step }],
 		feedbacks,
 	}
@@ -126,8 +126,8 @@ export function buildPresets(
 			WHITE,
 			{ down: [act('loco_stop', { id })] },
 			[stopped, bar],
-			// A fixed size keeps the two lines clear of the bar; 'auto' could grow the text down over it.
-			{ alignment: 'center:top', size: '18' },
+			// 14 px keeps a two-line name plus the speed clear of the bar; 'auto' could grow the text down over it.
+			{ alignment: 'center:top', size: '14' },
 		)
 		presets[`lc_${v}_down`] = button(
 			`${id} speed down`,
