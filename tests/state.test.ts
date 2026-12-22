@@ -72,3 +72,13 @@ describe('LayoutState', () => {
 		expect(s.loco('SP_6706')?.V).toBe(42)
 	})
 })
+
+describe('LayoutState functions', () => {
+	test('function state defaults off and is remembered per loco', () => {
+		const s = loadedState()
+		expect(s.functionOn('SP_6706', 0)).toBe(false)
+		s.setFunction('SP_6706', 0, true)
+		expect(s.functionOn('SP_6706', 0)).toBe(true)
+		expect(s.functionOn('Amtrak_298', 0)).toBe(false)
+	})
+})

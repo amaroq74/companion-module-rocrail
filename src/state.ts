@@ -19,6 +19,7 @@ export class LayoutState {
 	power = false
 	#switches = new Map<string, SwitchPos | undefined>()
 	#locos = new Map<string, LocoState>()
+	#functions = new Map<string, boolean>()
 
 	apply(ev: RocrailEvent): Change {
 		switch (ev.kind) {
@@ -59,6 +60,15 @@ export class LayoutState {
 
 	loco(id: string): LocoState | undefined {
 		return this.#locos.get(id)
+	}
+
+	/** Last known on/off state of a loco function (as last sent; Rocrail does not report it in lists). */
+	functionOn(id: string, fn: number): boolean {
+		return this.#functions.get(`${id}\u0000${fn}`) ?? false
+	}
+
+	setFunction(id: string, fn: number, on: boolean): void {
+		this.#functions.set(`${id}\u0000${fn}`, on)
 	}
 
 	setLocalSpeed(id: string, V: number): void {
