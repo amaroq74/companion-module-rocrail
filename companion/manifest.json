@@ -1,0 +1,27 @@
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"type": "connection",
+	"id": "rocrail",
+	"name": "rocrail",
+	"shortname": "rocrail",
+	"description": "Control a Rocrail model railroad server: power, switches and locomotives",
+	"version": "0.0.0",
+	"license": "MIT",
+	"repository": "git+https://github.com/amaroq74/companion-module-rocrail.git",
+	"bugs": "https://github.com/amaroq74/companion-module-rocrail/issues",
+	"maintainers": [
+		{
+			"name": "Ryan Herbst"
+		}
+	],
+	"runtime": {
+		"type": "node26",
+		"api": "nodejs-ipc",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../dist/main.js"
+	},
+	"legacyIds": [],
+	"manufacturer": "Rocrail",
+	"products": ["Rocrail"],
+	"keywords": ["model railroad", "train", "rocrail"]
+}
