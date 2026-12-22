@@ -36,6 +36,7 @@ Speed is always sent as an absolute value from the module's own copy of the layo
 - Switch is thrown (default: yellow background, black text)
 - Loco is in reverse
 - Loco is stopped
+- Loco function is on (choose the loco and function number; the state comes from Rocrail, so changes made in Rocview show too)
 
 ## Variables
 
