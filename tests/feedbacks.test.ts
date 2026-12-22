@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { drawArrow } from '../src/draw.js'
 import { buildFeedbacks } from '../src/feedbacks.js'
 import { testCtx } from './ctx.js'
 
@@ -38,4 +39,64 @@ test('loco_function_on follows the reported function state (M-5)', () => {
 	expect(check(ctx, 'loco_function_on', { id: 'SP_6706', fn: 1 })).toBe(false)
 	ctx.state.apply({ kind: 'functions', id: 'SP_6706', functions: { 1: true } })
 	expect(check(ctx, 'loco_function_on', { id: 'SP_6706', fn: 1 })).toBe(true)
+})
+
+function advanced(
+	ctx: ReturnType<typeof testCtx>,
+	id: string,
+	options: Record<string, unknown>,
+	image?: { width: number; height: number },
+) {
+	const def = buildFeedbacks(ctx)[id]
+	if (!def || def.type !== 'advanced') throw new Error(`no advanced feedback ${id}`)
+	return def.callback({ options, image } as never, {} as never) as {
+		imageBuffer?: string
+		imageBufferEncoding?: { pixelFormat: string }
+		imageBufferPosition?: { x: number; y: number; width: number; height: number }
+	}
+}
+const alphaAt = (r: ReturnType<typeof advanced>, col: number) => Buffer.from(r.imageBuffer!, 'base64')[col * 4 + 3]
+
+test('loco_speed_bar sizes to the button and follows speed (M-8)', () => {
+	const ctx = testCtx()
+	const r = advanced(ctx, 'loco_speed_bar', { id: 'SP_6706' })
+	const pos = r.imageBufferPosition!
+	expect(r.imageBufferEncoding).toEqual({ pixelFormat: 'RGBA' })
+	expect(Buffer.from(r.imageBuffer!, 'base64').length).toBe(pos.width * pos.height * 4)
+	expect(alphaAt(r, 0)).toBe(0x80)
+	ctx.state.setLocalSpeed('SP_6706', 100)
+	const full = advanced(ctx, 'loco_speed_bar', { id: 'SP_6706' })
+	expect(alphaAt(full, full.imageBufferPosition!.width - 1)).toBe(255)
+	const wide = advanced(ctx, 'loco_speed_bar', { id: 'SP_6706' }, { width: 200, height: 100 })
+	expect(wide.imageBufferPosition!.width).toBe(200 - 2 * Math.round(200 * 0.08))
+})
+
+test('loco_direction_arrow flips with direction (M-8)', () => {
+	const ctx = testCtx()
+	const B = { width: 72, height: 72 }
+	expect(advanced(ctx, 'loco_direction_arrow', { id: 'SLRG_115' }).imageBuffer).toBe(
+		drawArrow(B, 'left').buffer.toString('base64'),
+	)
+	expect(advanced(ctx, 'loco_direction_arrow', { id: 'Amtrak_298' }).imageBuffer).toBe(
+		drawArrow(B, 'right').buffer.toString('base64'),
+	)
+})
+
+test('arrow_icon draws the chosen arrow (M-8)', () => {
+	const ctx = testCtx()
+	const r = advanced(ctx, 'arrow_icon', { arrow: 'down' })
+	expect(r.imageBuffer).toBe(drawArrow({ width: 72, height: 72 }, 'down').buffer.toString('base64'))
+	expect(r.imageBufferPosition).toMatchObject({ x: 14, y: 25, width: 43 })
+})
+
+test('unknown loco gives no image (M-8)', () => {
+	const ctx = testCtx()
+	expect(advanced(ctx, 'loco_speed_bar', { id: 'nope' })).toEqual({})
+	expect(advanced(ctx, 'loco_direction_arrow', { id: 'nope' })).toEqual({})
+})
+
+test('loco_direction_arrow honours the side placement (review)', () => {
+	const ctx = testCtx()
+	const r = advanced(ctx, 'loco_direction_arrow', { id: 'Amtrak_298', placement: 'side' })
+	expect(r.imageBuffer).toBe(drawArrow({ width: 72, height: 72 }, 'right', 'side').buffer.toString('base64'))
 })
