@@ -1,0 +1,39 @@
+name: Release
+
+# Publish a GitHub release (tag like v0.1.0) and the built module is attached to it.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build and attach module package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # Needed to upload the package as a release asset
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.x
+          cache: npm
+      - name: Set version from tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: npm version --no-git-tag-version --allow-same-version "${TAG#v}"
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - name: Attach package to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" rocrail-*.tgz --clobber

@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          # Matches the runtime in companion/manifest.json
+          node-version: 26.x
+          cache: npm
+      - run: npm ci
+      - run: npx tsc -p tsconfig.json
+      - run: npm test
+      - run: npm run package
