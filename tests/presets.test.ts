@@ -89,7 +89,8 @@ test('loco presets use drawn arrows and the speed bar (M-8)', () => {
 	const stop = P(presets, 'lc_SP_6706_stop')
 	expect(stop.style.text).toBe('SP_6706\\n$(rocrail:lc_SP_6706_speed)')
 	// A fixed size keeps the two text lines clear of the bar (review finding).
-	expect(stop.style).toMatchObject({ alignment: 'center:top', size: '18' })
+	// 14 px keeps a two-line name plus the speed above the bar (user feedback; was 18).
+	expect(stop.style).toMatchObject({ alignment: 'center:top', size: '14' })
 	expect(stop.feedbacks.map((f) => f.feedbackId)).toEqual(['loco_stopped', 'loco_speed_bar'])
 })
 
@@ -133,4 +134,9 @@ test('dial uses small text and the side arrow, so text, arrow and bar never over
 		id: 'SP_6706',
 		placement: 'side',
 	})
+})
+
+test('presets leave the top bar to Companion, so the button number shows (user feedback)', () => {
+	const { presets } = built()
+	for (const [, p] of presetList(presets)) expect(p.style).not.toHaveProperty('show_topbar')
 })
