@@ -105,7 +105,8 @@ export default class RocrailInstance extends InstanceBase {
 		this.#publish()
 		if (change.power) this.checkFeedbacks('power_on')
 		if (change.switches.length) this.checkFeedbacks('switch_thrown')
-		if (change.locos.length) this.checkFeedbacks('loco_stopped', 'loco_reversed', 'loco_function_on')
+		if (change.locos.length)
+			this.checkFeedbacks('loco_stopped', 'loco_reversed', 'loco_function_on', 'loco_direction_arrow', 'loco_speed_bar')
 	}
 
 	/** Rebuild everything that depends on the list of switches and locos. */
@@ -124,7 +125,7 @@ export default class RocrailInstance extends InstanceBase {
 	/** Show a local loco change at once, without waiting for Rocrail's broadcast. */
 	#locoChanged(): void {
 		this.#publish()
-		this.checkFeedbacks('loco_stopped', 'loco_reversed', 'loco_function_on')
+		this.checkFeedbacks('loco_stopped', 'loco_reversed', 'loco_function_on', 'loco_direction_arrow', 'loco_speed_bar')
 	}
 
 	#publish(): void {
