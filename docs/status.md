@@ -4,8 +4,8 @@
 
 ## Where things stand
 
-- **v0.1.1 is released:** https://github.com/amaroq74/companion-module-rocrail/releases/tag/v0.1.1 (fixes M-1, M-2, M-3, M-4, M-7, M-9). v0.1.0 was the live-tested release.
-  - It has `rocrail-0.1.1.tgz` attached. That file is built by `.github/workflows/release.yaml`.
+- **v0.1.2 is released:** https://github.com/amaroq74/companion-module-rocrail/releases/tag/v0.1.2 (adds M-5 function state; v0.1.1 fixed M-1, M-2, M-3, M-4, M-7, M-9). v0.1.0 was the live-tested release.
+  - It has `rocrail-0.1.2.tgz` attached. That file is built by `.github/workflows/release.yaml`.
 - **Branches:** `main` holds everything. The `companion-rocrail-module` branch has been merged and deleted.
 - **CI:** `.github/workflows/ci.yaml` runs on every push: type-check, 112 tests, package build.
 - **Hosts:** Rocrail and Companion 5.1.4 run on `garage.amaroq.net`. The Rocrail client port is 8051.
@@ -42,7 +42,7 @@ Still open. Check these next time at the layout, and look here first if a bug tu
 
 ### To do
 
-Deferred minor issues, not fixed yet (M-1, M-2, M-3, M-4, M-7 and M-9 were fixed in v0.1.1; M-5 is fixed on `main`, unreleased):
+Deferred minor issues, not fixed yet (M-1, M-2, M-3, M-4, M-7 and M-9 were fixed in v0.1.1, M-5 in v0.1.2):
 
 - **M-8:** presets show Forward/Reverse as text, with no arrows or speed bar. The look and feel is to be revisited.
 
