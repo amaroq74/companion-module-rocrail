@@ -4,6 +4,7 @@ import { RocrailClient, type ClientStatus } from './client.js'
 import { getConfigFields, withDefaults, type ModuleConfig } from './config.js'
 import { buildFeedbacks } from './feedbacks.js'
 import { buildVarIds } from './ids.js'
+import { buildPresets } from './presets.js'
 import { cmd, type RocrailEvent } from './protocol/messages.js'
 import { SpeedController } from './speed.js'
 import { LayoutState } from './state.js'
@@ -102,6 +103,8 @@ export default class RocrailInstance extends InstanceBase {
 		this.setActionDefinitions(buildActions(ctx))
 		this.setFeedbackDefinitions(buildFeedbacks(ctx))
 		this.setVariableDefinitions(buildVariableDefinitions(this.#state, this.#swIds, this.#lcIds))
+		const { structure, presets } = buildPresets(this.#state, this.#swIds, this.#lcIds)
+		this.setPresetDefinitions(structure, presets)
 		this.checkAllFeedbacks()
 	}
 
