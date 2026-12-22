@@ -8,10 +8,12 @@ export type ClientStatus = 'connecting' | 'ok' | 'disconnected'
 export interface ClientOptions {
 	host: string
 	port: number
-	/** Interval between keep-alive state requests. Default 10 s. */
+	/** Interval between keep-alive state requests. Default 5 s. */
 	keepAliveMs?: number
-	/** Declare the link dead after this long without any received data. Default 3 × keepAliveMs. */
-	deadAfterMs?: number
+	/** Declare the link dead when nothing arrives this long after a keep-alive. Default 3 s. */
+	replyTimeoutMs?: number
+	/** Give up on a connection that has not delivered the lists within this time. Default 5 s. */
+	connectTimeoutMs?: number
 	/** Reconnect delays; the last one repeats. Default 1 s, 2 s, 4 s, 5 s. */
 	reconnectDelaysMs?: number[]
 }
@@ -28,16 +30,17 @@ export class RocrailClient extends EventEmitter {
 	#attempt = 0
 	#reconnectTimer: ReturnType<typeof setTimeout> | undefined
 	#keepAliveTimer: ReturnType<typeof setInterval> | undefined
-	#lastRx = 0
+	#replyTimer: ReturnType<typeof setTimeout> | undefined
+	#connectTimer: ReturnType<typeof setTimeout> | undefined
 	#gotLocos = false
 	#gotSwitches = false
 
 	constructor(opts: ClientOptions) {
 		super()
-		const keepAliveMs = opts.keepAliveMs ?? 10_000
 		this.#opts = {
-			keepAliveMs,
-			deadAfterMs: opts.deadAfterMs ?? keepAliveMs * 3,
+			keepAliveMs: 5000,
+			replyTimeoutMs: 3000,
+			connectTimeoutMs: 5000,
 			reconnectDelaysMs: opts.reconnectDelaysMs ?? [1000, 2000, 4000, 5000],
 			...opts,
 		} as Required<ClientOptions>
@@ -77,15 +80,21 @@ export class RocrailClient extends EventEmitter {
 		sock.setKeepAlive(true, 5000)
 
 		let opened = false
+		let failure: string | undefined
+		this.#connectTimer = setTimeout(() => {
+			failure = `Rocrail at ${this.#opts.host}:${this.#opts.port} did not answer`
+			this.emit('log', 'warn', `${failure}; reconnecting`)
+			sock.destroy()
+		}, this.#opts.connectTimeoutMs)
 		sock.on('connect', () => {
 			opened = true
-			this.#lastRx = Date.now()
 			this.emit('log', 'info', `connected to ${this.#opts.host}:${this.#opts.port}`)
 			for (const body of [cmd.locoList(), cmd.switchList(), cmd.getState()]) sock.write(encodeFrame(body))
 			this.#keepAliveTimer = setInterval(() => this.#keepAlive(), this.#opts.keepAliveMs)
 		})
 		sock.on('data', (chunk) => {
-			this.#lastRx = Date.now()
+			if (this.#replyTimer) clearTimeout(this.#replyTimer)
+			this.#replyTimer = undefined
 			let bodies: string[]
 			try {
 				bodies = decoder.push(typeof chunk === 'string' ? Buffer.from(chunk, 'latin1') : chunk)
@@ -101,7 +110,10 @@ export class RocrailClient extends EventEmitter {
 			this.#teardown()
 			this.#status(
 				'disconnected',
-				opened ? 'connection to Rocrail lost' : `cannot connect to Rocrail at ${this.#opts.host}:${this.#opts.port}`,
+				failure ??
+					(opened
+						? 'connection to Rocrail lost'
+						: `cannot connect to Rocrail at ${this.#opts.host}:${this.#opts.port}`),
 			)
 			this.#scheduleReconnect()
 		})
@@ -121,6 +133,8 @@ export class RocrailClient extends EventEmitter {
 		if (!this.#ready && this.#gotLocos && this.#gotSwitches) {
 			this.#ready = true
 			this.#attempt = 0
+			if (this.#connectTimer) clearTimeout(this.#connectTimer)
+			this.#connectTimer = undefined
 			this.#status('ok')
 		}
 	}
@@ -128,18 +142,19 @@ export class RocrailClient extends EventEmitter {
 	#keepAlive(): void {
 		const sock = this.#socket
 		if (!sock) return
-		if (Date.now() - this.#lastRx > this.#opts.deadAfterMs) {
-			this.emit('log', 'warn', 'no data from Rocrail; reconnecting')
-			sock.destroy()
-			return
-		}
 		sock.write(encodeFrame(cmd.getState()))
+		this.#replyTimer ??= setTimeout(() => {
+			this.emit('log', 'warn', 'no reply from Rocrail; reconnecting')
+			sock.destroy()
+		}, this.#opts.replyTimeoutMs)
 	}
 
 	#teardown(): void {
 		this.#ready = false
 		if (this.#keepAliveTimer) clearInterval(this.#keepAliveTimer)
-		this.#keepAliveTimer = undefined
+		if (this.#replyTimer) clearTimeout(this.#replyTimer)
+		if (this.#connectTimer) clearTimeout(this.#connectTimer)
+		this.#keepAliveTimer = this.#replyTimer = this.#connectTimer = undefined
 		const sock = this.#socket
 		this.#socket = undefined
 		sock?.removeAllListeners('close')

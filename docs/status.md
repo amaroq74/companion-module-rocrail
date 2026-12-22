@@ -7,7 +7,7 @@
 - **v0.1.0 is released:** https://github.com/amaroq74/companion-module-rocrail/releases/tag/v0.1.0
   - It has `rocrail-0.1.0.tgz` attached. That file is built by `.github/workflows/release.yaml`.
 - **Branches:** `main` holds everything. The `companion-rocrail-module` branch has been merged and deleted.
-- **CI:** `.github/workflows/ci.yaml` runs on every push: type-check, 100 tests, package build.
+- **CI:** `.github/workflows/ci.yaml` runs on every push: type-check, 102 tests, package build.
 - **Hosts:** Rocrail and Companion 5.1.4 run on `garage.amaroq.net`. The Rocrail client port is 8051.
 - **Railroad crossing:** it reports to Rocrail directly from ESPHome (`/amaroq/hass/esphome/train-crossing.yaml`). It is not part of this repo.
 - **Old relay:** `rrcntrl` was removed from `aliska` on 2026-12-21. The generic-mqtt Companion connection is still configured but dead; it can be deleted.
@@ -38,21 +38,20 @@ Confirmed by the user at the layout on 2026-12-22:
 
 Still open. Check these next time at the layout, and look here first if a bug turns up:
 
-1. **Changing direction while moving.** Every speed and direction command sends `V` and `dir` together, so a direction change keeps the current speed. Check what Rocrail does.
-2. **Stream Deck + dial presets.** They use rotate left/right and press = stop. There is no tap-to-change-direction on the touch strip, because SDK 2.2 has no touch-strip event.
-3. **Loco functions above F0.** `cmd.locoFunction` in `src/protocol/messages.ts` sends `<fn id="X" fnchanged="N" fN="true|false"/>`.
+1. **Stream Deck + dial presets.** They use rotate left/right and press = stop. There is no tap-to-change-direction on the touch strip, because SDK 2.2 has no touch-strip event.
+2. **Loco functions above F0.** `cmd.locoFunction` in `src/protocol/messages.ts` sends `<fn id="X" fnchanged="N" fN="true|false"/>`.
 
 ### To do
 
-Deferred minor issues, not fixed yet (M-2, M-3, M-4, M-7 and M-9 were fixed on 2026-12-22, unreleased):
+Deferred minor issues, not fixed yet (M-1, M-2, M-3, M-4, M-7 and M-9 were fixed on 2026-12-22, unreleased):
 
-- **M-1:** a dead link takes 30–40 s to be noticed, and there is no connect timeout.
 - **M-5:** function state (F0 and up) is not read back from Rocrail, only remembered from what was sent.
 - **M-8:** presets show Forward/Reverse as text, with no arrows or speed bar. The look and feel is to be revisited.
 
 ## Decisions made during the build
 
-- **Lists:** the module asks for the loco list, switch list and power state (`lclist`, `swlist`, `sys getstate`) rather than the whole plan. The `getstate` request doubles as the keep-alive.
+- **Direction change while moving:** the module sends the new direction at the current speed. That is deliberate (decided 2026-12-22): any safety behaviour belongs in Rocrail, not in the module.
+- **Lists:** the module asks for the loco list, switch list and power state (`lclist`, `swlist`, `sys getstate`) rather than the whole plan. The `getstate` request doubles as the keep-alive: it is sent every 5 s, and the link counts as dead if nothing arrives within 3 s. A new connection must deliver the lists within 5 s.
 - **Function state:** on/off is stored per loco in `LayoutState`. Rocview changes are not seen, so a button may need two presses.
 - **Step option:** a step value of 0 on an action means "use the module setting".
 - **Missing items:** id dropdowns accept custom values, so a button whose loco or switch has gone away does nothing and logs a warning.

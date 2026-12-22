@@ -80,9 +80,28 @@ describe('RocrailClient', () => {
 	})
 
 	test('silent link is treated as dead', async () => {
-		const { statuses } = await connected({ keepAliveMs: 50, deadAfterMs: 200 })
+		const { statuses } = await connected({ keepAliveMs: 50, replyTimeoutMs: 100 })
 		fake!.mute()
 		await until(() => statuses.includes('disconnected'), 2000)
+	})
+
+	test('a silent link is noticed once a keep-alive goes unanswered (M-1)', async () => {
+		const { statuses } = await connected({ keepAliveMs: 1000, replyTimeoutMs: 100 })
+		fake!.mute()
+		const t0 = Date.now()
+		await until(() => statuses.includes('disconnected'), 3000)
+		expect(Date.now() - t0).toBeLessThan(1500)
+	})
+
+	test('a server that never answers is given up on after the connect timeout (M-1)', async () => {
+		fake = await startFakeRocrail()
+		fake.mute()
+		const msgs: (string | undefined)[] = []
+		client = new RocrailClient({ host: '127.0.0.1', port: fake.port, connectTimeoutMs: 200, reconnectDelaysMs: [5000] })
+		client.on('status', (s: ClientStatus, msg?: string) => s === 'disconnected' && msgs.push(msg))
+		client.start()
+		await until(() => msgs.length > 0, 1500)
+		expect(msgs[0]).toBe('Rocrail at 127.0.0.1:' + fake.port + ' did not answer')
 	})
 
 	test('a failed first connect says it cannot connect, not that the link was lost (M-4)', async () => {
