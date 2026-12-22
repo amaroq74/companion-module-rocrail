@@ -86,7 +86,7 @@ export class RocrailClient extends EventEmitter {
 			this.#lastRx = Date.now()
 			let bodies: string[]
 			try {
-				bodies = decoder.push(chunk)
+				bodies = decoder.push(typeof chunk === 'string' ? Buffer.from(chunk, 'latin1') : chunk)
 			} catch (e) {
 				this.emit('log', 'warn', `frame decode error: ${String(e)}`)
 				return
