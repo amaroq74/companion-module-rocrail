@@ -4,7 +4,7 @@
 
 ## Where things stand
 
-- **v0.1.5 is released:** https://github.com/amaroq74/companion-module-rocrail/releases/tag/v0.1.5 (presets set every option, e.g. arrow placement and speed step). v0.1.4 had the button look tweaks after the first real-deck test: smaller arrow, bar at the bottom, top bar kept). v0.1.3 added the new button look (M-8). v0.1.2 added M-5 function state; v0.1.1 fixed M-1, M-2, M-3, M-4, M-7, M-9. v0.1.0 was the live-tested release.
+- **v0.1.5 is released:** https://github.com/amaroq74/companion-module-rocrail/releases/tag/v0.1.5 (presets set every option, e.g. arrow placement and speed step). v0.1.4 had the button look tweaks after the first real-deck test (smaller arrow, bar at the bottom, top bar kept). v0.1.3 added the new button look (M-8). v0.1.2 added M-5 function state; v0.1.1 fixed M-1, M-2, M-3, M-4, M-7, M-9. v0.1.0 was the live-tested release.
   - It has `rocrail-0.1.5.tgz` attached. That file is built by `.github/workflows/release.yaml`.
 - **Branches:** `main` holds everything. The `companion-rocrail-module` branch has been merged and deleted.
 - **CI:** `.github/workflows/ci.yaml` runs on every push: type-check, 131 tests, package build.
