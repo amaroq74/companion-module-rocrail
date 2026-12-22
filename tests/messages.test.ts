@@ -1,0 +1,93 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, test } from 'vitest'
+import { cmd, parseMessage } from '../src/protocol/messages.js'
+
+const fixture = (n: string) => readFileSync(new URL(`./fixtures/${n}`, import.meta.url), 'utf8').trim()
+
+describe('parseMessage', () => {
+	test('parses lclist fixture', () => {
+		const [ev] = parseMessage(fixture('lclist.xml'))
+		expect(ev.kind).toBe('loco-list')
+		if (ev.kind !== 'loco-list') return
+		expect(ev.locos.map((l) => l.id)).toEqual(['CalTrain_914', 'SLRG_115', 'SP_5017', 'SP_999', 'Amtrak_298', 'SP_6706'])
+		for (const l of ev.locos) expect(typeof l.V).toBe('number')
+		const slrg = ev.locos.find((l) => l.id === 'SLRG_115')
+		expect(slrg).toMatchObject({ forward: false, Vmax: 100, Vmode: 'percent' })
+	})
+
+	test('parses swlist fixture', () => {
+		const [ev] = parseMessage(fixture('swlist.xml'))
+		expect(ev.kind).toBe('switch-list')
+		if (ev.kind !== 'switch-list') return
+		expect(ev.switches).toHaveLength(21)
+		expect(ev.switches.map((s) => s.id)).toContain('City Loop')
+		expect(ev.switches.find((s) => s.id === 'Coal Mine')?.pos).toBe('turnout')
+	})
+
+	test('parses captured state broadcast', () => {
+		const [line] = fixture('broadcasts.txt').split('\n')
+		expect(parseMessage(line)).toEqual([{ kind: 'power', on: false }])
+	})
+
+	test('parses sw broadcast', () => {
+		expect(parseMessage('<sw id="Crossover" state="turnout"/>')).toEqual([{ kind: 'switch', id: 'Crossover', pos: 'turnout' }])
+	})
+
+	test('sw without state ignored', () => {
+		expect(parseMessage('<sw id="Crossover" cmd="turnout"/>')).toEqual([])
+	})
+
+	test('parses lc broadcast', () => {
+		expect(parseMessage('<lc id="SP_6706" dir="false" V="12"/>')).toEqual([
+			{ kind: 'loco', loco: { id: 'SP_6706', forward: false, V: 12 } },
+		])
+	})
+
+	test('lc without V', () => {
+		const [ev] = parseMessage('<lc id="SP_6706" dir="true"/>')
+		expect(ev.kind === 'loco' && ev.loco.V).toBeUndefined()
+	})
+
+	test('parses power', () => {
+		expect(parseMessage('<state power="true"/>')).toEqual([{ kind: 'power', on: true }])
+	})
+
+	test('decodes entities in ids', () => {
+		expect(parseMessage('<sw id="A&amp;B" state="straight"/>')).toEqual([{ kind: 'switch', id: 'A&B', pos: 'straight' }])
+	})
+
+	test('malformed returns empty', () => {
+		expect(() => parseMessage('<lc id=')).not.toThrow()
+		expect(parseMessage('<lc id=')).toEqual([])
+	})
+
+	test('unknown tag returns empty', () => {
+		expect(parseMessage('<auto cmd="off"/>')).toEqual([])
+	})
+})
+
+describe('cmd', () => {
+	test('list and state requests', () => {
+		expect(cmd.locoList()).toBe('<model cmd="lclist"/>')
+		expect(cmd.switchList()).toBe('<model cmd="swlist"/>')
+		expect(cmd.getState()).toBe('<sys cmd="getstate"/>')
+	})
+	test('power', () => {
+		expect(cmd.power(true)).toBe('<sys cmd="go"/>')
+		expect(cmd.power(false)).toBe('<sys cmd="stop"/>')
+		expect(cmd.emergencyStop()).toBe('<sys cmd="ebreak"/>')
+	})
+	test('switch', () => {
+		expect(cmd.switch('City Loop', 'turnout')).toBe('<sw id="City Loop" cmd="turnout"/>')
+	})
+	test('loco speed and direction', () => {
+		expect(cmd.locoSpeed('SP_6706', 25)).toBe('<lc id="SP_6706" V="25"/>')
+		expect(cmd.locoDirection('SP_6706', false)).toBe('<lc id="SP_6706" dir="false"/>')
+	})
+	test('loco function', () => {
+		expect(cmd.locoFunction('SP_6706', 2, true)).toBe('<fn id="SP_6706" fnchanged="2" f2="true"/>')
+	})
+	test('escapes ids in commands', () => {
+		expect(cmd.switch('A&"B<', 'turnout')).toContain('id="A&amp;&quot;B&lt;"')
+	})
+})
