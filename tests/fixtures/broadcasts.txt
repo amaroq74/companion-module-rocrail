@@ -1,0 +1,2 @@
+<state power="false" light="false" weather="true" enablecom="true" programming="false" trackbus="true" sensorbus="true" accessorybus="true" healthy="true" automode="false" weatherid="default"/>
+<auto cmd="off"/>
