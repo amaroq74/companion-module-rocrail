@@ -27,7 +27,7 @@ export async function startFakeRocrail(): Promise<FakeRocrail> {
 		clients.add(sock)
 		const dec = new FrameDecoder()
 		sock.on('data', (d) => {
-			for (const body of dec.push(d)) {
+			for (const body of dec.push(typeof d === 'string' ? Buffer.from(d) : d)) {
 				received.push(body)
 				if (!muted) for (const r of replies[body] ?? []) sock.write(encodeFrame(r))
 			}
