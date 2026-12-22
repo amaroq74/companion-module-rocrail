@@ -4,8 +4,8 @@
 
 ## Where things stand
 
-- **v0.1.2 is released:** https://github.com/amaroq74/companion-module-rocrail/releases/tag/v0.1.2 (adds M-5 function state; v0.1.1 fixed M-1, M-2, M-3, M-4, M-7, M-9). v0.1.0 was the live-tested release.
-  - It has `rocrail-0.1.2.tgz` attached. That file is built by `.github/workflows/release.yaml`.
+- **v0.1.3 is released:** https://github.com/amaroq74/companion-module-rocrail/releases/tag/v0.1.3 (M-8: new button look). v0.1.2 added M-5 function state; v0.1.1 fixed M-1, M-2, M-3, M-4, M-7, M-9. v0.1.0 was the live-tested release.
+  - It has `rocrail-0.1.3.tgz` attached. That file is built by `.github/workflows/release.yaml`.
 - **Branches:** `main` holds everything. The `companion-rocrail-module` branch has been merged and deleted.
 - **CI:** `.github/workflows/ci.yaml` runs on every push: type-check, 131 tests, package build.
 - **Hosts:** Rocrail and Companion 5.1.4 run on `garage.amaroq.net`. The Rocrail client port is 8051.
@@ -38,11 +38,12 @@ Confirmed by the user at the layout on 2026-12-22:
 
 Still open. Check these next time at the layout, and look here first if a bug turns up:
 
-1. **Stream Deck + dial presets.** They use rotate left/right and press = stop. There is no tap-to-change-direction on the touch strip, because SDK 2.2 has no touch-strip event.
+1. **New button look (v0.1.3).** Drag a loco's presets onto a spare page: the arrow flips with direction, the bar grows with speed, lights turns yellow. Loco names over ~8 characters may touch the arrow.
+2. **Stream Deck + dial presets.** Check that the name and speed, the side arrow and the bar don't overlap on the strip. They use rotate left/right and press = stop. There is no tap-to-change-direction on the touch strip, because SDK 2.2 has no touch-strip event.
 
 ### To do
 
-Deferred minor issues, not fixed yet (M-1, M-2, M-3, M-4, M-7 and M-9 were fixed in v0.1.1, M-5 in v0.1.2; M-8, the new button look, is on branch `button-look`). None left.:
+Deferred minor issues, not fixed yet (M-1, M-2, M-3, M-4, M-7 and M-9 were fixed in v0.1.1, M-5 in v0.1.2; M-8, the new button look, in v0.1.3). None left.:
 
 
 ## Decisions made during the build
