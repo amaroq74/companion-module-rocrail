@@ -91,7 +91,7 @@ export function buildPresets(
 		const stopped = { feedbackId: 'loco_stopped', options: { id }, style: { bgcolor: RED, color: WHITE } }
 		const reversed = { feedbackId: 'loco_reversed', options: { id }, style: { bgcolor: AMBER, color: BLACK } }
 
-		const arrow = { feedbackId: 'loco_direction_arrow', options: { id } }
+		const arrow = { feedbackId: 'loco_direction_arrow', options: { id, placement: 'center' } }
 		const bar = { feedbackId: 'loco_speed_bar', options: { id } }
 		const icon = (a: 'up' | 'down') => ({ feedbackId: 'arrow_icon', options: { arrow: a } })
 		const nameTop = { alignment: 'center:top', size: '14' } as const
@@ -115,7 +115,7 @@ export function buildPresets(
 			id,
 			GREY,
 			WHITE,
-			{ down: [act('loco_speed_up', { id })] },
+			{ down: [act('loco_speed_up', { id, step: 0 })] },
 			[icon('up')],
 			nameTop,
 		)
@@ -134,7 +134,7 @@ export function buildPresets(
 			id,
 			GREY,
 			WHITE,
-			{ down: [act('loco_speed_down', { id })] },
+			{ down: [act('loco_speed_down', { id, step: 0 })] },
 			[icon('down')],
 			nameTop,
 		)

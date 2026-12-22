@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest'
 import { buildVarIds } from '../src/ids.js'
 import { buildPresets } from '../src/presets.js'
+import { buildActions } from '../src/actions.js'
+import { buildFeedbacks } from '../src/feedbacks.js'
+import { testCtx } from './ctx.js'
 import { loadedState } from './helpers.js'
 
 function built() {
@@ -139,4 +142,25 @@ test('dial uses small text and the side arrow, so text, arrow and bar never over
 test('presets leave the top bar to Companion, so the button number shows (user feedback)', () => {
 	const { presets } = built()
 	for (const [, p] of presetList(presets)) expect(p.style).not.toHaveProperty('show_topbar')
+})
+
+test('every preset feedback and action sets all of its options (user feedback)', () => {
+	const { presets } = built()
+	const ctx = testCtx()
+	const fbDefs = buildFeedbacks(ctx)
+	const actDefs = buildActions(ctx)
+	const missing: string[] = []
+	for (const [pid, p] of presetList(presets)) {
+		for (const f of p.feedbacks)
+			for (const o of (fbDefs[f.feedbackId] || { options: [] }).options)
+				if (!(o.id in f.options)) missing.push(`${pid} feedback ${f.feedbackId}.${o.id}`)
+		for (const st of p.steps)
+			for (const a of [...st.down, ...(st.rotate_left ?? []), ...(st.rotate_right ?? [])] as {
+				actionId: string
+				options: Record<string, unknown>
+			}[])
+				for (const o of (actDefs[a.actionId] || { options: [] }).options)
+					if (!(o.id in a.options)) missing.push(`${pid} action ${a.actionId}.${o.id}`)
+	}
+	expect([...new Set(missing.map((m) => m.replace(/^\S+ /, '')))]).toEqual([])
 })
