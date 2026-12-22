@@ -2,7 +2,14 @@ import type { CompanionFeedbackDefinitions, SomeCompanionFeedbackInputField } fr
 import type { Ctx } from './actions.js'
 
 function idField(label: string, ids: string[]): SomeCompanionFeedbackInputField {
-	return { type: 'dropdown', id: 'id', label, choices: ids.map((id) => ({ id, label: id })), default: ids[0] ?? '', allowCustom: true }
+	return {
+		type: 'dropdown',
+		id: 'id',
+		label,
+		choices: ids.map((id) => ({ id, label: id })),
+		default: ids[0] ?? '',
+		allowCustom: true,
+	}
 }
 
 export function buildFeedbacks(ctx: Ctx): CompanionFeedbackDefinitions {
@@ -37,6 +44,13 @@ export function buildFeedbacks(ctx: Ctx): CompanionFeedbackDefinitions {
 			defaultStyle: { bgcolor: 0xcc6600, color: 0x000000 },
 			options: [lc],
 			callback: (fb) => loco(fb.options)?.forward === false,
+		},
+		loco_function_on: {
+			type: 'boolean',
+			name: 'Loco function is on',
+			defaultStyle: { bgcolor: 0xcccc00, color: 0x000000 },
+			options: [lc, { type: 'number', id: 'fn', label: 'Function number (F0 = lights)', default: 0, min: 0, max: 28 }],
+			callback: (fb) => ctx.state.functionOn(String(fb.options.id ?? ''), Math.round(Number(fb.options.fn) || 0)),
 		},
 		loco_stopped: {
 			type: 'boolean',

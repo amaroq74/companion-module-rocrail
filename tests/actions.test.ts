@@ -80,6 +80,14 @@ describe('actions', () => {
 		])
 	})
 
+	test('loco_function toggles from the reported state and refreshes the display (M-5)', async () => {
+		const ctx = testCtx()
+		// The loco list reports SP_6706 F0 on, so a toggle turns it off.
+		await run(ctx, 'loco_function', { id: 'SP_6706', fn: 0, mode: 'toggle' })
+		expect(ctx.sent).toEqual(['<fn id="SP_6706" fnchanged="0" f0="false"/>'])
+		expect(ctx.changes).toEqual(['SP_6706'])
+	})
+
 	test('power actions', async () => {
 		const ctx = testCtx()
 		await run(ctx, 'power_on')

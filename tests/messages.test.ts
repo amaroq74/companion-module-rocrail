@@ -76,6 +76,38 @@ describe('parseMessage', () => {
 		])
 	})
 
+	test('lclist carries F0 in fn and F1 and up as the fx bitmask (M-5)', () => {
+		const [ev] = parseMessage('<lclist><lc id="A" fn="true" fx="5"/></lclist>')
+		expect(ev.kind === 'loco-list' && ev.locos[0].functions).toMatchObject({
+			0: true,
+			1: true,
+			2: false,
+			3: true,
+			4: false,
+			28: false,
+		})
+	})
+
+	test('lc broadcast carries F0 only (M-5)', () => {
+		expect(parseMessage('<lc id="A" V="0" fn="false"/>')).toEqual([
+			{ kind: 'loco', loco: { id: 'A', V: 0, functions: { 0: false } } },
+		])
+	})
+
+	test('parses the full fn broadcast (M-5)', () => {
+		// Captured 2026-12-22, trimmed to F4.
+		const xml = '<fn id="Amtrak_298" addr="7" fncnt="4" f0="false" f1="true" f2="false" f3="false" f4="false"/>'
+		expect(parseMessage(xml)).toEqual([
+			{ kind: 'functions', id: 'Amtrak_298', functions: { 0: false, 1: true, 2: false, 3: false, 4: false } },
+		])
+	})
+
+	test('fn command echo takes F0 from its fn attribute (M-5)', () => {
+		expect(parseMessage('<fn id="A" fnchanged="1" f1="true" fn="false"/>')).toEqual([
+			{ kind: 'functions', id: 'A', functions: { 0: false, 1: true } },
+		])
+	})
+
 	test('malformed returns empty', () => {
 		expect(() => parseMessage('<lc id=')).not.toThrow()
 		expect(parseMessage('<lc id=')).toEqual([])

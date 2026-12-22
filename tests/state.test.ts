@@ -74,12 +74,45 @@ describe('LayoutState', () => {
 })
 
 describe('LayoutState functions', () => {
-	test('function state defaults off and is remembered per loco', () => {
+	test('function state comes from the loco list (M-5)', () => {
 		const s = loadedState()
-		expect(s.functionOn('SP_6706', 0)).toBe(false)
-		s.setFunction('SP_6706', 0, true)
 		expect(s.functionOn('SP_6706', 0)).toBe(true)
+		expect(s.functionOn('SP_5017', 0)).toBe(false)
+		expect(s.functionOn('SP_6706', 1)).toBe(false)
+	})
+
+	test('a local function change is remembered per loco', () => {
+		const s = loadedState()
+		s.setFunction('SP_5017', 0, true)
+		expect(s.functionOn('SP_5017', 0)).toBe(true)
+		expect(s.functionOn('SP_999', 0)).toBe(false)
+	})
+
+	test('a functions report updates state and reports the loco only when something changed (M-5)', () => {
+		const s = loadedState()
+		expect(s.apply({ kind: 'functions', id: 'Amtrak_298', functions: { 0: false, 1: true } })).toEqual({
+			switches: [],
+			locos: ['Amtrak_298'],
+		})
 		expect(s.functionOn('Amtrak_298', 0)).toBe(false)
+		expect(s.functionOn('Amtrak_298', 1)).toBe(true)
+		expect(s.apply({ kind: 'functions', id: 'Amtrak_298', functions: { 0: false, 1: true } })).toEqual({
+			switches: [],
+			locos: [],
+		})
+	})
+
+	test('an lc report with a new F0 counts as a change (M-5)', () => {
+		const s = loadedState()
+		expect(s.apply({ kind: 'loco', loco: { id: 'SP_6706', functions: { 0: false } } }).locos).toEqual(['SP_6706'])
+		expect(s.functionOn('SP_6706', 0)).toBe(false)
+	})
+
+	test('a new loco list replaces remembered function state (M-5)', () => {
+		const s = loadedState()
+		s.setFunction('SP_999', 3, true)
+		s.apply({ kind: 'loco-list', locos: [{ id: 'SP_999' }] })
+		expect(s.functionOn('SP_999', 3)).toBe(false)
 	})
 
 	test('repeated reports with nothing new report no change (M-9)', () => {

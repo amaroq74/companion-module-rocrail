@@ -28,7 +28,7 @@ Client → server: the server accepts the same format. It also accepted a header
 
 ## Object attributes (verified from the lists)
 
-- `lc`: `id`, `V` (current speed), `dir` (`true` = forward), `V_max` (100 on every loco here), `V_mode` (`percent` on every loco here), `fn`, `addr`.
+- `lc`: `id`, `V` (current speed), `dir` (`true` = forward), `V_max` (100 on every loco here), `V_mode` (`percent` on every loco here), `fn` (F0 on/off), `fx` (loco list only: bitmask of F1 and up, bit 0 = F1), `fncnt`, `addr`.
 - `sw`: `id`, `state` (`straight` | `turnout`), `type`.
 - `state`: `power` (`true`|`false`), `automode`, `healthy`.
 
@@ -44,4 +44,12 @@ The relay used these successfully over MQTT:
 - `<sw id=".." cmd="straight|turnout"/>`
 - `<lc id=".." V="n"/>`, `<lc id=".." dir="true|false"/>`
 
-Loco function: still to be confirmed.
+## Loco functions (verified 2026-12-22, track power on, no locos on the track)
+
+- Command: `<fn id="X" fnchanged="N" fN="true|false"/>` works for F0 and F1.
+- Rocrail then broadcasts to every client:
+  - an echo of the command plus the loco's attributes, with `fn` = F0 state;
+  - `<lc id="X" … fn="…"/>` (F0 only, no `fx`);
+  - one or more `<fn id="X" addr=".." fncnt="N" f0=".." f1=".." … f30=".."/>` with the full state.
+- `<model cmd="lclist"/>` reflects the change: `fn` for F0, `fx` for F1 and up (`fx="1"` with only F1 on).
+- A change made by another client (such as Rocview) reaches this one the same way.

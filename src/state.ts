@@ -1,4 +1,4 @@
-import type { RocrailEvent, SwitchPos } from './protocol/messages.js'
+import type { Functions, LocoInfo, RocrailEvent, SwitchPos } from './protocol/messages.js'
 
 export interface LocoState {
 	id: string
@@ -38,13 +38,17 @@ export class LayoutState {
 				return { switches: [...this.#switches.keys()], locos: [], planReplaced: true }
 			case 'loco': {
 				const prev = this.#locos.get(ev.loco.id)
-				this.#mergeLoco(ev.loco)
+				const fnChanged = this.#mergeLoco(ev.loco)
 				const next = this.#locos.get(ev.loco.id)!
-				const changed = !prev || prev.V !== next.V || prev.forward !== next.forward || prev.Vmax !== next.Vmax
+				const changed =
+					!prev || fnChanged || prev.V !== next.V || prev.forward !== next.forward || prev.Vmax !== next.Vmax
 				return { switches: [], locos: changed ? [ev.loco.id] : [] }
 			}
+			case 'functions':
+				return { switches: [], locos: this.#setFunctions(ev.id, ev.functions) ? [ev.id] : [] }
 			case 'loco-list':
 				this.#locos = new Map()
+				this.#functions = new Map()
 				for (const l of ev.locos) this.#mergeLoco(l)
 				return { switches: [], locos: [...this.#locos.keys()], planReplaced: true }
 		}
@@ -70,7 +74,7 @@ export class LayoutState {
 		return this.#locos.get(id)
 	}
 
-	/** Last known on/off state of a loco function (as last sent; Rocrail does not report it in lists). */
+	/** Last known on/off state of a loco function, as reported by Rocrail or last sent. */
 	functionOn(id: string, fn: number): boolean {
 		return this.#functions.get(`${id}\u0000${fn}`) ?? false
 	}
@@ -89,7 +93,19 @@ export class LayoutState {
 		if (l) l.V = V
 	}
 
-	#mergeLoco(info: { id: string; V?: number; forward?: boolean; Vmax?: number; Vmode?: 'percent' | 'kmh' }): void {
+	/** Returns true if a function state changed. */
+	#setFunctions(id: string, functions: Functions): boolean {
+		let changed = false
+		for (const [n, on] of Object.entries(functions)) {
+			const key = `${id}\u0000${n}`
+			if ((this.#functions.get(key) ?? false) !== on) changed = true
+			this.#functions.set(key, on)
+		}
+		return changed
+	}
+
+	/** Returns true if a function state changed. */
+	#mergeLoco(info: LocoInfo): boolean {
 		const prev = this.#locos.get(info.id)
 		const next: LocoState = prev ? { ...prev } : { id: info.id, V: 0, forward: true, Vmax: 100 }
 		if (info.V !== undefined) next.V = info.V
@@ -98,5 +114,6 @@ export class LayoutState {
 			next.Vmax = info.Vmode === 'kmh' && info.Vmax !== undefined && info.Vmax > 0 ? info.Vmax : 100
 		}
 		this.#locos.set(info.id, next)
+		return info.functions ? this.#setFunctions(info.id, info.functions) : false
 	}
 }

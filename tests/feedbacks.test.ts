@@ -31,3 +31,11 @@ test('loco_reversed, power_on and connected', () => {
 	ctx.setConnected(false)
 	expect(check(ctx, 'connected')).toBe(false)
 })
+
+test('loco_function_on follows the reported function state (M-5)', () => {
+	const ctx = testCtx()
+	expect(check(ctx, 'loco_function_on', { id: 'SP_6706', fn: 0 })).toBe(true)
+	expect(check(ctx, 'loco_function_on', { id: 'SP_6706', fn: 1 })).toBe(false)
+	ctx.state.apply({ kind: 'functions', id: 'SP_6706', functions: { 1: true } })
+	expect(check(ctx, 'loco_function_on', { id: 'SP_6706', fn: 1 })).toBe(true)
+})

@@ -164,6 +164,7 @@ export function buildActions(ctx: Ctx): CompanionActionDefinitions {
 				const fn = Math.min(28, Math.max(0, Math.round(Number(o.fn) || 0)))
 				const on = o.mode === 'on' ? true : o.mode === 'off' ? false : !ctx.state.functionOn(id, fn)
 				ctx.state.setFunction(id, fn, on)
+				ctx.changed(id)
 				ctx.client.send(cmd.locoFunction(id, fn, on))
 			}),
 		},
