@@ -11,7 +11,11 @@ function built() {
 type AnyPreset = {
 	type: string
 	style: { text: string; bgcolor: number; color: number }
-	steps: { down: { actionId: string; options: Record<string, unknown> }[]; rotate_left?: { actionId: string }[]; rotate_right?: { actionId: string }[] }[]
+	steps: {
+		down: { actionId: string; options: Record<string, unknown> }[]
+		rotate_left?: { actionId: string }[]
+		rotate_right?: { actionId: string }[]
+	}[]
 	feedbacks: { feedbackId: string; options: Record<string, unknown>; style?: { bgcolor?: number; color?: number } }[]
 }
 const presetList = (p: Record<string, unknown>) => Object.entries(p) as [string, AnyPreset][]
@@ -29,7 +33,11 @@ test('switch preset uses switch_thrown feedback with 0x999900', () => {
 	const p = presets['sw_City_Loop'] as unknown as AnyPreset
 	expect(p.style.text).toBe('City Loop\\n$(rocrail:sw_City_Loop)')
 	expect(p.steps[0].down[0].actionId).toBe('switch_toggle')
-	expect(p.feedbacks[0]).toMatchObject({ feedbackId: 'switch_thrown', options: { id: 'City Loop' }, style: { bgcolor: 0x999900, color: 0x000000 } })
+	expect(p.feedbacks[0]).toMatchObject({
+		feedbackId: 'switch_thrown',
+		options: { id: 'City Loop' },
+		style: { bgcolor: 0x999900, color: 0x000000 },
+	})
 })
 
 test('one dial preset per loco with rotate actions', () => {
@@ -52,9 +60,66 @@ test('every preset in the structure exists and no preset references an id absent
 	const { s, structure, presets } = built()
 	const known = new Set([...s.switchIds(), ...s.locoIds()])
 	for (const section of structure)
-		for (const g of section.definitions as { presets: string[] }[]) for (const id of g.presets) expect(presets[id]).toBeDefined()
+		for (const g of section.definitions as { presets: string[] }[])
+			for (const id of g.presets) expect(presets[id]).toBeDefined()
 	for (const [, p] of presetList(presets)) {
-		const refs = [...p.steps.flatMap((st) => [...st.down, ...(st.rotate_left ?? []), ...(st.rotate_right ?? [])]), ...p.feedbacks]
-		for (const r of refs as { options: Record<string, unknown> }[]) if ('id' in r.options) expect(known.has(String(r.options.id))).toBe(true)
+		const refs = [
+			...p.steps.flatMap((st) => [...st.down, ...(st.rotate_left ?? []), ...(st.rotate_right ?? [])]),
+			...p.feedbacks,
+		]
+		for (const r of refs as { options: Record<string, unknown> }[])
+			if ('id' in r.options) expect(known.has(String(r.options.id))).toBe(true)
 	}
+})
+
+const P = (presets: Record<string, unknown>, id: string) =>
+	presets[id] as unknown as AnyPreset & { style: { alignment?: string; size?: unknown } }
+
+test('loco presets use drawn arrows and the speed bar (M-8)', () => {
+	const { presets } = built()
+	const dir = P(presets, 'lc_SP_6706_dir')
+	expect(dir.style.text).toBe('SP_6706')
+	expect(dir.style).toMatchObject({ alignment: 'center:top', size: '14' })
+	expect(dir.feedbacks.map((f) => f.feedbackId)).toEqual(['loco_reversed', 'loco_direction_arrow'])
+	expect(P(presets, 'lc_SP_6706_up').feedbacks[0]).toMatchObject({ feedbackId: 'arrow_icon', options: { arrow: 'up' } })
+	expect(P(presets, 'lc_SP_6706_down').feedbacks[0]).toMatchObject({
+		feedbackId: 'arrow_icon',
+		options: { arrow: 'down' },
+	})
+	const stop = P(presets, 'lc_SP_6706_stop')
+	expect(stop.style.text).toBe('SP_6706\\n$(rocrail:lc_SP_6706_speed)')
+	expect(stop.style).toMatchObject({ alignment: 'center:top', size: 'auto' })
+	expect(stop.feedbacks.map((f) => f.feedbackId)).toEqual(['loco_stopped', 'loco_speed_bar'])
+})
+
+test('lights preset toggles F0 and lights up (M-8)', () => {
+	const { presets } = built()
+	const l = P(presets, 'lc_SP_6706_lights')
+	expect(l.style.text).toBe('SP_6706\\nLights')
+	expect(l.steps[0].down[0]).toMatchObject({
+		actionId: 'loco_function',
+		options: { id: 'SP_6706', fn: 0, mode: 'toggle' },
+	})
+	expect(l.feedbacks[0]).toMatchObject({
+		feedbackId: 'loco_function_on',
+		options: { id: 'SP_6706', fn: 0 },
+		style: { bgcolor: 0xcccc00, color: 0x000000 },
+	})
+})
+
+test('loco group order (M-8)', () => {
+	const { structure } = built()
+	const group = (structure.find((x) => x.id === 'locos')!.definitions as { id: string; presets: string[] }[]).find(
+		(g) => g.id === 'loco_SP_6706',
+	)!
+	expect(group.presets).toEqual(['dir', 'up', 'stop', 'down', 'lights'].map((k) => `lc_SP_6706_${k}`))
+})
+
+test('dial shows arrow and bar (M-8)', () => {
+	const { presets } = built()
+	expect(P(presets, 'dial_SP_6706').feedbacks.map((f) => f.feedbackId)).toEqual([
+		'loco_stopped',
+		'loco_direction_arrow',
+		'loco_speed_bar',
+	])
 })

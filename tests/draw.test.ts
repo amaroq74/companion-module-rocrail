@@ -93,3 +93,13 @@ test('zero size does not throw', () => {
 		expect(d.height).toBeGreaterThanOrEqual(0)
 	}
 })
+
+test('on a wide image (dial strip) the arrow sits on the right, above the bar (M-8)', () => {
+	const strip = { width: 200, height: 100 }
+	const a = drawArrow(strip, 'right')
+	const bar = drawSpeedBar(strip, 0.5)
+	expect(a.x).toBeGreaterThanOrEqual(strip.width / 2)
+	expect(a.x + a.width).toBeLessThanOrEqual(strip.width)
+	expect(a.y + a.height).toBeLessThanOrEqual(bar.y)
+	expect(a.buffer.length).toBe(a.width * a.height * 4)
+})

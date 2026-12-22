@@ -37,6 +37,9 @@ Speed is always sent as an absolute value from the module's own copy of the layo
 - Loco is in reverse
 - Loco is stopped
 - Loco function is on (choose the loco and function number; the state comes from Rocrail, so changes made in Rocview show too)
+- Loco direction arrow (drawn ▶ or ◀ on the button)
+- Loco speed bar (drawn along the bottom of the button, filled in proportion to the speed)
+- Arrow icon (a fixed drawn arrow: up, down, left or right)
 
 ## Variables
 
@@ -54,8 +57,10 @@ Names are built from the Rocrail ID. Characters other than letters, digits and `
 
 - **Power:** on, off, toggle, All Stop.
 - **Switches:** one toggle button per switch, which shows its state.
-- **Locos:** Dir, Stop, Up and Down buttons for each loco.
-- **Dials (Stream Deck +):** one dial per loco. Rotate to change speed and press to stop. The screen above the dial shows the speed and direction.
+- **Locos:** five buttons for each loco: direction (a drawn ▶ or ◀, amber when reversed), speed up (▲), speed/stop (the speed with a bar that fills with speed, red when stopped), speed down (▼), and lights (toggles F0, yellow when on).
+- **Dials (Stream Deck +):** one dial per loco. Rotate to change speed and press to stop. The screen above the dial shows the speed, a direction arrow and a speed bar.
+
+Buttons you already placed are copies and do not change when the presets do; drag in the new presets to get the new look.
 
 Preset text uses the `rocrail:` variable prefix. If you rename the connection, update the prefix on the buttons.
 

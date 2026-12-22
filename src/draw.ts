@@ -23,13 +23,23 @@ function dims(b: Size): { w: number; h: number } {
 	return { w: Math.max(0, Math.floor(b.width) || 0), h: Math.max(0, Math.floor(b.height) || 0) }
 }
 
+function barHeight(h: number): number {
+	return Math.min(h, Math.max(4, Math.round(h * 0.12)))
+}
+
+function barTop(h: number): number {
+	return Math.max(0, h - barHeight(h) - Math.round(h * 0.07))
+}
+
 /** A solid white triangle pointing in `arrow`'s direction, on transparent. */
 export function drawArrow(button: Size, arrow: Arrow): Drawn {
 	const { w, h } = dims(button)
-	const x = Math.round(w * 0.2)
-	const y = Math.round(h * 0.35)
-	const width = Math.round(w * 0.6)
-	const height = Math.round(h * 0.55)
+	// A wide image (the Stream Deck + strip) has text on the left, so the arrow goes right, above the bar.
+	const wide = w > h * 1.3
+	const x = Math.round(w * (wide ? 0.6 : 0.2))
+	const y = Math.round(h * (wide ? 0.1 : 0.35))
+	const width = Math.round(w * (wide ? 0.3 : 0.6))
+	const height = wide ? Math.max(0, barTop(h) - y - Math.round(h * 0.05)) : Math.round(h * 0.55)
 	const buffer = Buffer.alloc(width * height * 4)
 
 	// Corners in region coordinates, chosen so the triangle fills the region.
@@ -81,8 +91,8 @@ export function drawSpeedBar(button: Size, fraction: number): Drawn {
 	const { w, h } = dims(button)
 	const x = Math.round(w * 0.08)
 	const width = Math.max(0, w - 2 * x)
-	const height = Math.min(h, Math.max(4, Math.round(h * 0.12)))
-	const y = Math.max(0, h - height - Math.round(h * 0.07))
+	const height = barHeight(h)
+	const y = barTop(h)
 
 	const f = Number.isFinite(fraction) ? Math.min(1, Math.max(0, fraction)) : 0
 	let filled = Math.round(f * width)
