@@ -88,7 +88,8 @@ test('loco presets use drawn arrows and the speed bar (M-8)', () => {
 	})
 	const stop = P(presets, 'lc_SP_6706_stop')
 	expect(stop.style.text).toBe('SP_6706\\n$(rocrail:lc_SP_6706_speed)')
-	expect(stop.style).toMatchObject({ alignment: 'center:top', size: 'auto' })
+	// A fixed size keeps the two text lines clear of the bar (review finding).
+	expect(stop.style).toMatchObject({ alignment: 'center:top', size: '18' })
 	expect(stop.feedbacks.map((f) => f.feedbackId)).toEqual(['loco_stopped', 'loco_speed_bar'])
 })
 
@@ -122,4 +123,14 @@ test('dial shows arrow and bar (M-8)', () => {
 		'loco_direction_arrow',
 		'loco_speed_bar',
 	])
+})
+
+test('dial uses small text and the side arrow, so text, arrow and bar never overlap (review)', () => {
+	const { presets } = built()
+	const d = P(presets, 'dial_SP_6706')
+	expect(d.style).toMatchObject({ alignment: 'left:top', size: '14' })
+	expect(d.feedbacks.find((f) => f.feedbackId === 'loco_direction_arrow')!.options).toEqual({
+		id: 'SP_6706',
+		placement: 'side',
+	})
 })

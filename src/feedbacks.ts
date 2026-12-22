@@ -72,10 +72,23 @@ export function buildFeedbacks(ctx: Ctx): CompanionFeedbackDefinitions {
 			type: 'advanced',
 			affectedProperties: ['imageBuffer'],
 			name: 'Loco direction arrow (drawn)',
-			options: [lc],
+			options: [
+				lc,
+				{
+					type: 'dropdown',
+					id: 'placement',
+					label: 'Placement',
+					choices: [
+						{ id: 'center', label: 'Centre, below the name' },
+						{ id: 'side', label: 'Right side, beside the text' },
+					],
+					default: 'center',
+				},
+			],
 			callback: (fb) => {
 				const l = loco(fb.options)
-				return l ? image(drawArrow(fb.image ?? DEFAULT_SIZE, l.forward ? 'right' : 'left')) : {}
+				const placement = fb.options.placement === 'side' ? 'side' : 'center'
+				return l ? image(drawArrow(fb.image ?? DEFAULT_SIZE, l.forward ? 'right' : 'left', placement)) : {}
 			},
 		},
 		loco_speed_bar: {

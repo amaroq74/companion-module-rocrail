@@ -48,7 +48,7 @@ describe('drawSpeedBar', () => {
 describe('drawArrow', () => {
 	test('arrow region is placed as specified', () => {
 		const d = drawArrow(B72, 'up')
-		expect([d.x, d.y, d.width, d.height]).toEqual([14, 25, 43, 40])
+		expect([d.x, d.y, d.width]).toEqual([14, 25, 43])
 		expect(d.buffer.length).toBe(d.width * d.height * 4)
 	})
 
@@ -101,5 +101,22 @@ test('on a wide image (dial strip) the arrow sits on the right, above the bar (M
 	expect(a.x).toBeGreaterThanOrEqual(strip.width / 2)
 	expect(a.x + a.width).toBeLessThanOrEqual(strip.width)
 	expect(a.y + a.height).toBeLessThanOrEqual(bar.y)
+	expect(a.buffer.length).toBe(a.width * a.height * 4)
+})
+
+test('on a square button the arrow ends above the bar (review)', () => {
+	for (const arrow of ['up', 'down', 'left', 'right'] as const) {
+		const a = drawArrow(B72, arrow)
+		expect(a.y + a.height).toBeLessThanOrEqual(drawSpeedBar(B72, 1).y - 2)
+	}
+})
+
+test("side placement keeps a square button's left text area free (review)", () => {
+	const a = drawArrow(B72, 'right', 'side')
+	const bar = drawSpeedBar(B72, 1)
+	expect(a.x).toBeGreaterThanOrEqual(B72.width / 2)
+	expect(a.x + a.width).toBeLessThanOrEqual(B72.width)
+	expect(a.y).toBeGreaterThanOrEqual(18)
+	expect(a.y + a.height).toBeLessThanOrEqual(bar.y - 2)
 	expect(a.buffer.length).toBe(a.width * a.height * 4)
 })

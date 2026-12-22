@@ -31,15 +31,19 @@ function barTop(h: number): number {
 	return Math.max(0, h - barHeight(h) - Math.round(h * 0.07))
 }
 
-/** A solid white triangle pointing in `arrow`'s direction, on transparent. */
-export function drawArrow(button: Size, arrow: Arrow): Drawn {
+/**
+ * A solid white triangle pointing in `arrow`'s direction, on transparent. It always ends above where the speed bar goes.
+ * 'center' sits below a one-line name. 'side' sits on the right, leaving the left free for text; wide images
+ * (the Stream Deck + strip) always use it.
+ */
+export function drawArrow(button: Size, arrow: Arrow, placement: 'center' | 'side' = 'center'): Drawn {
 	const { w, h } = dims(button)
-	// A wide image (the Stream Deck + strip) has text on the left, so the arrow goes right, above the bar.
 	const wide = w > h * 1.3
-	const x = Math.round(w * (wide ? 0.6 : 0.2))
-	const y = Math.round(h * (wide ? 0.1 : 0.35))
-	const width = Math.round(w * (wide ? 0.3 : 0.6))
-	const height = wide ? Math.max(0, barTop(h) - y - Math.round(h * 0.05)) : Math.round(h * 0.55)
+	const side = wide || placement === 'side'
+	const x = Math.round(w * (side ? 0.6 : 0.2))
+	const y = Math.round(h * (wide ? 0.1 : side ? 0.3 : 0.35))
+	const width = Math.round(w * (side ? 0.3 : 0.6))
+	const height = Math.max(0, barTop(h) - y - Math.max(2, Math.round(h * 0.04)))
 	const buffer = Buffer.alloc(width * height * 4)
 
 	// Corners in region coordinates, chosen so the triangle fills the region.

@@ -126,9 +126,8 @@ export function buildPresets(
 			WHITE,
 			{ down: [act('loco_stop', { id })] },
 			[stopped, bar],
-			{
-				alignment: 'center:top',
-			},
+			// A fixed size keeps the two lines clear of the bar; 'auto' could grow the text down over it.
+			{ alignment: 'center:top', size: '18' },
 		)
 		presets[`lc_${v}_down`] = button(
 			`${id} speed down`,
@@ -165,8 +164,8 @@ export function buildPresets(
 				rotate_left: [act('loco_dial_down', { id })],
 				rotate_right: [act('loco_dial_up', { id })],
 			},
-			[stopped, arrow, bar],
-			{ alignment: 'left:top' },
+			[stopped, { feedbackId: 'loco_direction_arrow', options: { id, placement: 'side' } }, bar],
+			{ alignment: 'left:top', size: '14' },
 		)
 		dialPresets.push(`dial_${v}`)
 	}

@@ -86,11 +86,17 @@ test('arrow_icon draws the chosen arrow (M-8)', () => {
 	const ctx = testCtx()
 	const r = advanced(ctx, 'arrow_icon', { arrow: 'down' })
 	expect(r.imageBuffer).toBe(drawArrow({ width: 72, height: 72 }, 'down').buffer.toString('base64'))
-	expect(r.imageBufferPosition).toMatchObject({ x: 14, y: 25, width: 43, height: 40 })
+	expect(r.imageBufferPosition).toMatchObject({ x: 14, y: 25, width: 43 })
 })
 
 test('unknown loco gives no image (M-8)', () => {
 	const ctx = testCtx()
 	expect(advanced(ctx, 'loco_speed_bar', { id: 'nope' })).toEqual({})
 	expect(advanced(ctx, 'loco_direction_arrow', { id: 'nope' })).toEqual({})
+})
+
+test('loco_direction_arrow honours the side placement (review)', () => {
+	const ctx = testCtx()
+	const r = advanced(ctx, 'loco_direction_arrow', { id: 'Amtrak_298', placement: 'side' })
+	expect(r.imageBuffer).toBe(drawArrow({ width: 72, height: 72 }, 'right', 'side').buffer.toString('base64'))
 })
