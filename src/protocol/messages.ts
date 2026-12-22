@@ -121,8 +121,10 @@ export const cmd = {
 	power: (on: boolean): string => `<sys cmd="${on ? 'go' : 'stop'}"/>`,
 	emergencyStop: (): string => '<sys cmd="ebreak"/>',
 	switch: (id: string, pos: SwitchPos): string => `<sw id="${esc(id)}" cmd="${pos}"/>`,
-	locoSpeed: (id: string, V: number): string => `<lc id="${esc(id)}" V="${Math.round(V)}"/>`,
-	locoDirection: (id: string, forward: boolean): string => `<lc id="${esc(id)}" dir="${forward}"/>`,
+	// Speed and direction always travel together, so Rocrail never falls back to a default for the other one.
+	locoSpeed: (id: string, V: number, forward: boolean): string => `<lc id="${esc(id)}" V="${Math.round(V)}" dir="${forward}"/>`,
+	locoDirection: (id: string, forward: boolean, V: number): string =>
+		`<lc id="${esc(id)}" V="${Math.round(V)}" dir="${forward}"/>`,
 	// Provisional form; verified against the live server at the start of Task 9.
 	locoFunction: (id: string, fn: number, on: boolean): string =>
 		`<fn id="${esc(id)}" fnchanged="${fn}" f${fn}="${on}"/>`,

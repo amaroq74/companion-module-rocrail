@@ -9,6 +9,8 @@ export interface Ctx {
 	speed: SpeedController
 	client: { readonly connected: boolean; send(body: string): boolean }
 	config: ModuleConfig
+	/** A loco was changed locally (direction); refresh its display. Speed changes report via SpeedController. */
+	changed(locoId: string): void
 	log(level: 'warn' | 'info' | 'debug', msg: string): void
 }
 
@@ -68,6 +70,15 @@ export function buildActions(ctx: Ctx): CompanionActionDefinitions {
 		const id = locoId(e.options)
 		if (id !== undefined && online(`loco ${id}`)) fn(id, e.options)
 	}
+	const powerOff = (): void => {
+		ctx.speed.cancelAll()
+		send(cmd.power(false))
+	}
+	const setDirection = (id: string, forward: boolean): void => {
+		ctx.state.setLocalDirection(id, forward)
+		ctx.client.send(cmd.locoDirection(id, forward, ctx.state.loco(id)!.V))
+		ctx.changed(id)
+	}
 	const step = (o: Opts, fallback: number): number => {
 		const n = Number(o.step)
 		return Number.isFinite(n) && n > 0 ? n : fallback
@@ -75,9 +86,21 @@ export function buildActions(ctx: Ctx): CompanionActionDefinitions {
 
 	return {
 		power_on: { name: 'Power: on', options: [], callback: () => send(cmd.power(true)) },
-		power_off: { name: 'Power: off', options: [], callback: () => send(cmd.power(false)) },
-		power_toggle: { name: 'Power: toggle', options: [], callback: () => send(cmd.power(!ctx.state.power)) },
-		emergency_stop: { name: 'Emergency stop (all)', options: [], callback: () => send(cmd.emergencyStop()) },
+		power_off: { name: 'Power: off', options: [], callback: () => powerOff() },
+		power_toggle: {
+			name: 'Power: toggle',
+			options: [],
+			callback: () => (ctx.state.power ? powerOff() : send(cmd.power(true))),
+		},
+		emergency_stop: {
+			name: 'Emergency stop (all)',
+			options: [],
+			callback: () => {
+				// Pending dial values must never reach Rocrail after the emergency stop.
+				ctx.speed.haltAll()
+				send(cmd.emergencyStop())
+			},
+		},
 
 		switch_toggle: {
 			name: 'Switch: toggle',
@@ -102,7 +125,7 @@ export function buildActions(ctx: Ctx): CompanionActionDefinitions {
 			options: [lcField, stepField],
 			callback: onLoco((id, o) => ctx.speed.step(id, -step(o, ctx.config.buttonStep))),
 		},
-		loco_stop: { name: 'Loco: stop', options: [lcField], callback: onLoco((id) => ctx.speed.set(id, 0)) },
+		loco_stop: { name: 'Loco: stop', options: [lcField], callback: onLoco((id) => ctx.speed.stop(id)) },
 		loco_dial_up: {
 			name: 'Loco dial: speed up (rotate right)',
 			options: [lcField],
@@ -116,10 +139,10 @@ export function buildActions(ctx: Ctx): CompanionActionDefinitions {
 		loco_dir_toggle: {
 			name: 'Loco: toggle direction',
 			options: [lcField],
-			callback: onLoco((id) => ctx.client.send(cmd.locoDirection(id, !ctx.state.loco(id)!.forward))),
+			callback: onLoco((id) => setDirection(id, !ctx.state.loco(id)!.forward)),
 		},
-		loco_forward: { name: 'Loco: forward', options: [lcField], callback: onLoco((id) => ctx.client.send(cmd.locoDirection(id, true))) },
-		loco_reverse: { name: 'Loco: reverse', options: [lcField], callback: onLoco((id) => ctx.client.send(cmd.locoDirection(id, false))) },
+		loco_forward: { name: 'Loco: forward', options: [lcField], callback: onLoco((id) => setDirection(id, true)) },
+		loco_reverse: { name: 'Loco: reverse', options: [lcField], callback: onLoco((id) => setDirection(id, false)) },
 		loco_function: {
 			name: 'Loco: function (lights, horn, ...)',
 			options: [

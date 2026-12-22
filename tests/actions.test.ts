@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { buildActions } from '../src/actions.js'
 import { testCtx } from './ctx.js'
 
@@ -32,16 +32,16 @@ describe('actions', () => {
 		await run(ctx, 'loco_reverse', { id: 'Amtrak_298' })
 		await run(ctx, 'loco_forward', { id: 'Amtrak_298' })
 		expect(ctx.sent).toEqual([
-			'<lc id="SLRG_115" dir="true"/>',
-			'<lc id="Amtrak_298" dir="false"/>',
-			'<lc id="Amtrak_298" dir="true"/>',
+			'<lc id="SLRG_115" V="0" dir="true"/>',
+			'<lc id="Amtrak_298" V="0" dir="false"/>',
+			'<lc id="Amtrak_298" V="0" dir="true"/>',
 		])
 	})
 
 	test('loco_speed_up uses buttonStep 5', async () => {
 		const ctx = testCtx()
 		await run(ctx, 'loco_speed_up', { id: 'SP_6706' })
-		expect(ctx.sent).toEqual(['<lc id="SP_6706" V="5"/>'])
+		expect(ctx.sent).toEqual(['<lc id="SP_6706" V="5" dir="true"/>'])
 	})
 
 	test('loco_speed_up honours a step option', async () => {
@@ -119,5 +119,50 @@ describe('actions', () => {
 		const def = defs.switch_toggle as { options: { id: string; choices?: { id: string }[] }[] }
 		const opt = def.options.find((o) => o.id === 'id') as { choices: { id: string }[] }
 		expect(opt.choices.map((c) => c.id)).toContain('City Loop')
+	})
+})
+
+describe('review fixes', () => {
+	test('speed commands carry the loco direction (I-1)', async () => {
+		const ctx = testCtx()
+		await run(ctx, 'loco_speed_up', { id: 'SLRG_115' })
+		expect(ctx.sent).toEqual(['<lc id="SLRG_115" V="5" dir="false"/>'])
+	})
+
+	test('speed and direction actions report a local change (I-2)', async () => {
+		const ctx = testCtx()
+		await run(ctx, 'loco_dial_up', { id: 'SP_6706' })
+		await run(ctx, 'loco_dir_toggle', { id: 'SP_6706' })
+		expect(ctx.changes).toEqual(['SP_6706', 'SP_6706'])
+	})
+
+	test('two quick direction toggles flip back (M-6)', async () => {
+		const ctx = testCtx()
+		await run(ctx, 'loco_dir_toggle', { id: 'Amtrak_298' })
+		await run(ctx, 'loco_dir_toggle', { id: 'Amtrak_298' })
+		expect(ctx.sent).toEqual(['<lc id="Amtrak_298" V="0" dir="false"/>', '<lc id="Amtrak_298" V="0" dir="true"/>'])
+	})
+
+	test('emergency stop cancels a pending dial value (I-4)', async () => {
+		vi.useFakeTimers()
+		const ctx = testCtx()
+		await run(ctx, 'loco_dial_up', { id: 'SP_6706' })
+		await run(ctx, 'loco_dial_up', { id: 'SP_6706' })
+		await run(ctx, 'emergency_stop')
+		vi.advanceTimersByTime(200)
+		vi.useRealTimers()
+		expect(ctx.sent).toEqual(['<lc id="SP_6706" V="2" dir="true"/>', '<sys cmd="ebreak"/>'])
+		expect(ctx.state.loco('SP_6706')?.V).toBe(0)
+	})
+
+	test('power off cancels a pending dial value (I-4)', async () => {
+		vi.useFakeTimers()
+		const ctx = testCtx()
+		await run(ctx, 'loco_dial_up', { id: 'SP_6706' })
+		await run(ctx, 'loco_dial_up', { id: 'SP_6706' })
+		await run(ctx, 'power_off')
+		vi.advanceTimersByTime(200)
+		vi.useRealTimers()
+		expect(ctx.sent).toEqual(['<lc id="SP_6706" V="2" dir="true"/>', '<sys cmd="stop"/>'])
 	})
 })

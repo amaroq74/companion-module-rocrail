@@ -71,6 +71,11 @@ export class LayoutState {
 		this.#functions.set(`${id}\u0000${fn}`, on)
 	}
 
+	setLocalDirection(id: string, forward: boolean): void {
+		const l = this.#locos.get(id)
+		if (l) l.forward = forward
+	}
+
 	setLocalSpeed(id: string, V: number): void {
 		const l = this.#locos.get(id)
 		if (l) l.V = V

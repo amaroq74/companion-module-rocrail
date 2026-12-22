@@ -49,9 +49,11 @@ export default class RocrailInstance extends InstanceBase {
 
 		const client = new RocrailClient({ host: this.#config.host, port: this.#config.port })
 		this.#client = client
-		this.#speed = new SpeedController(this.#state, (id, V) => client.send(cmd.locoSpeed(id, V)), {
+		const state = this.#state
+		this.#speed = new SpeedController(state, (id, V) => client.send(cmd.locoSpeed(id, V, state.loco(id)?.forward ?? true)), {
 			coalesceMs: COALESCE_MS,
 			echoMs: ECHO_MS,
+			onLocalChange: () => this.#locoChanged(),
 		})
 
 		client.on('status', (s: ClientStatus, msg?: string) => this.#onStatus(s, msg))
@@ -68,6 +70,7 @@ export default class RocrailInstance extends InstanceBase {
 			speed: this.#speed!,
 			client: this.#client!,
 			config: this.#config,
+			changed: () => this.#locoChanged(),
 			log: (level, msg) => this.log(level, msg),
 		}
 	}
@@ -84,7 +87,7 @@ export default class RocrailInstance extends InstanceBase {
 	}
 
 	#onEvent(ev: RocrailEvent): void {
-		if (ev.kind === 'loco' && ev.loco.V !== undefined && !this.#speed?.acceptRemoteSpeed(ev.loco.id)) {
+		if (ev.kind === 'loco' && ev.loco.V !== undefined && this.#speed && !this.#speed.acceptRemoteSpeed(ev.loco.id, ev.loco.V)) {
 			ev = { kind: 'loco', loco: { ...ev.loco, V: undefined } }
 		}
 		const change = this.#state.apply(ev)
@@ -106,6 +109,12 @@ export default class RocrailInstance extends InstanceBase {
 		const { structure, presets } = buildPresets(this.#state, this.#swIds, this.#lcIds)
 		this.setPresetDefinitions(structure, presets)
 		this.checkAllFeedbacks()
+	}
+
+	/** Show a local loco change at once, without waiting for Rocrail's broadcast. */
+	#locoChanged(): void {
+		this.#publish()
+		this.checkFeedbacks('loco_stopped', 'loco_reversed')
 	}
 
 	#publish(): void {

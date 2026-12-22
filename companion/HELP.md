@@ -17,9 +17,9 @@ The connection status turns red when Rocrail is unreachable. The module reconnec
 
 ## Actions
 
-- **Power:** on, off, toggle, emergency stop (all).
+- **Power:** on, off, toggle, emergency stop (all). Power off and emergency stop discard any speed change that is still waiting to be sent.
 - **Switch:** toggle, straight (closed), turnout (thrown).
-- **Loco:** set speed, speed up, speed down, stop, toggle direction, forward, reverse, function (F0–F28: on, off or toggle).
+- **Loco:** set speed, speed up, speed down, stop (sent at once, overriding any pending dial value), toggle direction, forward, reverse, function (F0–F28: on, off or toggle). Speed and direction are always sent together.
 - **Loco dial:** speed up and speed down by the dial step. These are meant for the *rotate right* and *rotate left* steps of a Stream Deck + dial.
 
 Speed is always sent as an absolute value from the module's own copy of the layout:

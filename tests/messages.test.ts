@@ -81,13 +81,22 @@ describe('cmd', () => {
 		expect(cmd.switch('City Loop', 'turnout')).toBe('<sw id="City Loop" cmd="turnout"/>')
 	})
 	test('loco speed and direction', () => {
-		expect(cmd.locoSpeed('SP_6706', 25)).toBe('<lc id="SP_6706" V="25"/>')
-		expect(cmd.locoDirection('SP_6706', false)).toBe('<lc id="SP_6706" dir="false"/>')
+		expect(cmd.locoSpeed('SP_6706', 25, true)).toBe('<lc id="SP_6706" V="25" dir="true"/>')
+		expect(cmd.locoDirection('SP_6706', false, 0)).toBe('<lc id="SP_6706" V="0" dir="false"/>')
 	})
 	test('loco function', () => {
 		expect(cmd.locoFunction('SP_6706', 2, true)).toBe('<fn id="SP_6706" fnchanged="2" f2="true"/>')
 	})
 	test('escapes ids in commands', () => {
 		expect(cmd.switch('A&"B<', 'turnout')).toContain('id="A&amp;&quot;B&lt;"')
+	})
+})
+
+describe('cmd carries both speed and direction (review I-1)', () => {
+	test('speed command keeps direction', () => {
+		expect(cmd.locoSpeed('SLRG_115', 20, false)).toBe('<lc id="SLRG_115" V="20" dir="false"/>')
+	})
+	test('direction command keeps speed', () => {
+		expect(cmd.locoDirection('SLRG_115', true, 15)).toBe('<lc id="SLRG_115" V="15" dir="true"/>')
 	})
 })
