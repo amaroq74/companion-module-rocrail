@@ -50,11 +50,15 @@ export default class RocrailInstance extends InstanceBase {
 		const client = new RocrailClient({ host: this.#config.host, port: this.#config.port })
 		this.#client = client
 		const state = this.#state
-		this.#speed = new SpeedController(state, (id, V) => client.send(cmd.locoSpeed(id, V, state.loco(id)?.forward ?? true)), {
-			coalesceMs: COALESCE_MS,
-			echoMs: ECHO_MS,
-			onLocalChange: () => this.#locoChanged(),
-		})
+		this.#speed = new SpeedController(
+			state,
+			(id, V) => client.send(cmd.locoSpeed(id, V, state.loco(id)?.forward ?? true)),
+			{
+				coalesceMs: COALESCE_MS,
+				echoMs: ECHO_MS,
+				onLocalChange: () => this.#locoChanged(),
+			},
+		)
 
 		client.on('status', (s: ClientStatus, msg?: string) => this.#onStatus(s, msg))
 		client.on('event', (ev: RocrailEvent) => this.#onEvent(ev))
@@ -87,10 +91,16 @@ export default class RocrailInstance extends InstanceBase {
 	}
 
 	#onEvent(ev: RocrailEvent): void {
-		if (ev.kind === 'loco' && ev.loco.V !== undefined && this.#speed && !this.#speed.acceptRemoteSpeed(ev.loco.id, ev.loco.V)) {
+		if (
+			ev.kind === 'loco' &&
+			ev.loco.V !== undefined &&
+			this.#speed &&
+			!this.#speed.acceptRemoteSpeed(ev.loco.id, ev.loco.V)
+		) {
 			ev = { kind: 'loco', loco: { ...ev.loco, V: undefined } }
 		}
 		const change = this.#state.apply(ev)
+		if (!change.power && !change.planReplaced && !change.switches.length && !change.locos.length) return
 		if (change.planReplaced) this.#redefine()
 		this.#publish()
 		if (change.power) this.checkFeedbacks('power_on')

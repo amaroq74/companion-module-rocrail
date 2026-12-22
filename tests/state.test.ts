@@ -81,4 +81,17 @@ describe('LayoutState functions', () => {
 		expect(s.functionOn('SP_6706', 0)).toBe(true)
 		expect(s.functionOn('Amtrak_298', 0)).toBe(false)
 	})
+
+	test('repeated reports with nothing new report no change (M-9)', () => {
+		const s = loadedState()
+		s.apply({ kind: 'power', on: true })
+		s.apply({ kind: 'switch', id: 'City Loop', pos: 'turnout' })
+		s.apply({ kind: 'loco', loco: { id: 'SP_6706', V: 30, forward: false } })
+		expect(s.apply({ kind: 'power', on: true })).toEqual({ switches: [], locos: [] })
+		expect(s.apply({ kind: 'switch', id: 'City Loop', pos: 'turnout' })).toEqual({ switches: [], locos: [] })
+		expect(s.apply({ kind: 'loco', loco: { id: 'SP_6706', V: 30, forward: false } })).toEqual({
+			switches: [],
+			locos: [],
+		})
+	})
 })

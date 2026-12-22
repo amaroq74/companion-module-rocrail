@@ -68,4 +68,11 @@ describe('FrameDecoder', () => {
 		expect(d.push(f.subarray(0, cut))).toEqual([])
 		expect(d.push(f.subarray(cut))).toEqual(['<sw id="Brücke" state="turnout"/>'])
 	})
+
+	test('a header with a huge bogus size does not stall later frames (M-7)', () => {
+		const d = new FrameDecoder()
+		const bogus = Buffer.from(`${PROLOG}<xmlh>\n  <xml size="999999999"/>\n</xmlh><broken/>`, 'utf8')
+		expect(d.push(bogus)).toEqual([])
+		expect(d.push(serverFrame('<state power="true"/>'))).toEqual(['<state power="true"/>'])
+	})
 })

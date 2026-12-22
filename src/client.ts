@@ -76,7 +76,9 @@ export class RocrailClient extends EventEmitter {
 		sock.setNoDelay(true)
 		sock.setKeepAlive(true, 5000)
 
+		let opened = false
 		sock.on('connect', () => {
+			opened = true
 			this.#lastRx = Date.now()
 			this.emit('log', 'info', `connected to ${this.#opts.host}:${this.#opts.port}`)
 			for (const body of [cmd.locoList(), cmd.switchList(), cmd.getState()]) sock.write(encodeFrame(body))
@@ -97,7 +99,10 @@ export class RocrailClient extends EventEmitter {
 		sock.on('close', () => {
 			if (this.#socket !== sock) return
 			this.#teardown()
-			this.#status('disconnected', 'connection to Rocrail lost')
+			this.#status(
+				'disconnected',
+				opened ? 'connection to Rocrail lost' : `cannot connect to Rocrail at ${this.#opts.host}:${this.#opts.port}`,
+			)
 			this.#scheduleReconnect()
 		})
 	}

@@ -7,7 +7,7 @@
 - **v0.1.0 is released:** https://github.com/amaroq74/companion-module-rocrail/releases/tag/v0.1.0
   - It has `rocrail-0.1.0.tgz` attached. That file is built by `.github/workflows/release.yaml`.
 - **Branches:** `main` holds everything. The `companion-rocrail-module` branch has been merged and deleted.
-- **CI:** `.github/workflows/ci.yaml` runs on every push: type-check, 92 tests, package build.
+- **CI:** `.github/workflows/ci.yaml` runs on every push: type-check, 100 tests, package build.
 - **Hosts:** Rocrail and Companion 5.1.4 run on `garage.amaroq.net`. The Rocrail client port is 8051.
 - **Railroad crossing:** it reports to Rocrail directly from ESPHome (`/amaroq/hass/esphome/train-crossing.yaml`). It is not part of this repo.
 - **Old relay:** `rrcntrl` was removed from `aliska` on 2026-12-21. The generic-mqtt Companion connection is still configured but dead; it can be deleted.
@@ -44,16 +44,11 @@ Still open. Check these next time at the layout, and look here first if a bug tu
 
 ### To do
 
-Deferred minor issues, not fixed yet:
+Deferred minor issues, not fixed yet (M-2, M-3, M-4, M-7 and M-9 were fixed on 2026-12-22, unreleased):
 
 - **M-1:** a dead link takes 30–40 s to be noticed, and there is no connect timeout.
-- **M-2:** numeric character references in ids (`&#252;`) are not decoded.
-- **M-3:** numeric config fields are not converted to numbers (`null` or string values get through).
-- **M-4:** the "connection lost" message is also shown when the module never connected.
 - **M-5:** function state (F0 and up) is not read back from Rocrail, only remembered from what was sent.
-- **M-7:** a frame header with a huge bogus size stalls the decoder.
 - **M-8:** presets show Forward/Reverse as text, with no arrows or speed bar. The look and feel is to be revisited.
-- **M-9:** the 10 s keep-alive triggers redundant variable and feedback refreshes.
 
 ## Decisions made during the build
 

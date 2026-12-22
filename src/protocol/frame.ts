@@ -53,7 +53,15 @@ export class FrameDecoder {
 
 			const size = Number(m[1])
 			const bodyStart = m[0].length
-			if (this.#buf.length < bodyStart + size) break // incomplete body
+			if (this.#buf.length < bodyStart + size) {
+				// Bodies never hold a literal "<xmlh>", so one appearing here means the size was bogus.
+				const next = this.#buf.indexOf('<xmlh>', bodyStart, 'latin1')
+				if (next > 0) {
+					this.#buf = this.#buf.subarray(next)
+					continue
+				}
+				break // incomplete body
+			}
 
 			const body = this.#buf.subarray(bodyStart, bodyStart + size)
 			this.#buf = this.#buf.subarray(bodyStart + size)

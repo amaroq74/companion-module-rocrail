@@ -25,6 +25,7 @@ const parser = new XMLParser({
 	parseAttributeValue: false, // keep strings: ids like "007" must not become numbers
 	parseTagValue: false,
 	processEntities: true,
+	htmlEntities: true, // also decodes numeric references like &#252;
 	isArray: (name) => name === 'lc' || name === 'sw',
 })
 
@@ -47,7 +48,9 @@ export function parseMessage(xml: string): RocrailEvent[] {
 function toEvents(tag: string, value: unknown): RocrailEvent[] {
 	switch (tag) {
 		case 'lclist': {
-			const locos = children(value, 'lc').map(toLocoInfo).filter((l): l is LocoInfo => l !== undefined)
+			const locos = children(value, 'lc')
+				.map(toLocoInfo)
+				.filter((l): l is LocoInfo => l !== undefined)
 			return [{ kind: 'loco-list', locos }]
 		}
 		case 'swlist': {
@@ -122,7 +125,8 @@ export const cmd = {
 	emergencyStop: (): string => '<sys cmd="ebreak"/>',
 	switch: (id: string, pos: SwitchPos): string => `<sw id="${esc(id)}" cmd="${pos}"/>`,
 	// Speed and direction always travel together, so Rocrail never falls back to a default for the other one.
-	locoSpeed: (id: string, V: number, forward: boolean): string => `<lc id="${esc(id)}" V="${Math.round(V)}" dir="${forward}"/>`,
+	locoSpeed: (id: string, V: number, forward: boolean): string =>
+		`<lc id="${esc(id)}" V="${Math.round(V)}" dir="${forward}"/>`,
 	locoDirection: (id: string, forward: boolean, V: number): string =>
 		`<lc id="${esc(id)}" V="${Math.round(V)}" dir="${forward}"/>`,
 	// Provisional form; verified against the live server at the start of Task 9.

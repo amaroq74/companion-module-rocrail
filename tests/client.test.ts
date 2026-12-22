@@ -84,4 +84,28 @@ describe('RocrailClient', () => {
 		fake!.mute()
 		await until(() => statuses.includes('disconnected'), 2000)
 	})
+
+	test('a failed first connect says it cannot connect, not that the link was lost (M-4)', async () => {
+		const msgs: (string | undefined)[] = []
+		client = new RocrailClient({ host: '127.0.0.1', port: 1, reconnectDelaysMs: [5000] })
+		client.on('status', (s: ClientStatus, msg?: string) => s === 'disconnected' && msgs.push(msg))
+		client.start()
+		await until(() => msgs.length > 0)
+		expect(msgs[0]).toBe('cannot connect to Rocrail at 127.0.0.1:1')
+	})
+
+	test('a dropped link says the connection was lost (M-4)', async () => {
+		fake = await startFakeRocrail()
+		const msgs: (string | undefined)[] = []
+		let ok = false
+		client = new RocrailClient({ host: '127.0.0.1', port: fake.port, reconnectDelaysMs: [5000] })
+		client.on('status', (s: ClientStatus, msg?: string) =>
+			s === 'ok' ? (ok = true) : s === 'disconnected' && msgs.push(msg),
+		)
+		client.start()
+		await until(() => ok)
+		fake.dropClients()
+		await until(() => msgs.length > 0)
+		expect(msgs[0]).toBe('connection to Rocrail lost')
+	})
 })

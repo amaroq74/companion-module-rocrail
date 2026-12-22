@@ -9,7 +9,14 @@ describe('parseMessage', () => {
 		const [ev] = parseMessage(fixture('lclist.xml'))
 		expect(ev.kind).toBe('loco-list')
 		if (ev.kind !== 'loco-list') return
-		expect(ev.locos.map((l) => l.id)).toEqual(['CalTrain_914', 'SLRG_115', 'SP_5017', 'SP_999', 'Amtrak_298', 'SP_6706'])
+		expect(ev.locos.map((l) => l.id)).toEqual([
+			'CalTrain_914',
+			'SLRG_115',
+			'SP_5017',
+			'SP_999',
+			'Amtrak_298',
+			'SP_6706',
+		])
 		for (const l of ev.locos) expect(typeof l.V).toBe('number')
 		const slrg = ev.locos.find((l) => l.id === 'SLRG_115')
 		expect(slrg).toMatchObject({ forward: false, Vmax: 100, Vmode: 'percent' })
@@ -30,7 +37,9 @@ describe('parseMessage', () => {
 	})
 
 	test('parses sw broadcast', () => {
-		expect(parseMessage('<sw id="Crossover" state="turnout"/>')).toEqual([{ kind: 'switch', id: 'Crossover', pos: 'turnout' }])
+		expect(parseMessage('<sw id="Crossover" state="turnout"/>')).toEqual([
+			{ kind: 'switch', id: 'Crossover', pos: 'turnout' },
+		])
 	})
 
 	test('sw without state ignored', () => {
@@ -53,7 +62,18 @@ describe('parseMessage', () => {
 	})
 
 	test('decodes entities in ids', () => {
-		expect(parseMessage('<sw id="A&amp;B" state="straight"/>')).toEqual([{ kind: 'switch', id: 'A&B', pos: 'straight' }])
+		expect(parseMessage('<sw id="A&amp;B" state="straight"/>')).toEqual([
+			{ kind: 'switch', id: 'A&B', pos: 'straight' },
+		])
+	})
+
+	test('decodes numeric character references in ids (M-2)', () => {
+		expect(parseMessage('<sw id="Br&#252;cke" state="straight"/>')).toEqual([
+			{ kind: 'switch', id: 'Brücke', pos: 'straight' },
+		])
+		expect(parseMessage('<sw id="Br&#xFC;cke" state="straight"/>')).toEqual([
+			{ kind: 'switch', id: 'Brücke', pos: 'straight' },
+		])
 	})
 
 	test('malformed returns empty', () => {

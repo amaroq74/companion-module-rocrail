@@ -23,18 +23,26 @@ export class LayoutState {
 
 	apply(ev: RocrailEvent): Change {
 		switch (ev.kind) {
-			case 'power':
+			case 'power': {
+				const changed = this.power !== ev.on
 				this.power = ev.on
-				return { power: true, switches: [], locos: [] }
-			case 'switch':
+				return changed ? { power: true, switches: [], locos: [] } : { switches: [], locos: [] }
+			}
+			case 'switch': {
+				const changed = !this.#switches.has(ev.id) || this.#switches.get(ev.id) !== ev.pos
 				this.#switches.set(ev.id, ev.pos)
-				return { switches: [ev.id], locos: [] }
+				return { switches: changed ? [ev.id] : [], locos: [] }
+			}
 			case 'switch-list':
 				this.#switches = new Map(ev.switches.map((s) => [s.id, s.pos]))
 				return { switches: [...this.#switches.keys()], locos: [], planReplaced: true }
-			case 'loco':
+			case 'loco': {
+				const prev = this.#locos.get(ev.loco.id)
 				this.#mergeLoco(ev.loco)
-				return { switches: [], locos: [ev.loco.id] }
+				const next = this.#locos.get(ev.loco.id)!
+				const changed = !prev || prev.V !== next.V || prev.forward !== next.forward || prev.Vmax !== next.Vmax
+				return { switches: [], locos: changed ? [ev.loco.id] : [] }
+			}
 			case 'loco-list':
 				this.#locos = new Map()
 				for (const l of ev.locos) this.#mergeLoco(l)
