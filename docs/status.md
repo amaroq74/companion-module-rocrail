@@ -6,7 +6,7 @@ Saved to pick up live testing and debugging later.
 
 - **v0.1.0 is released:** https://github.com/amaroq74/companion-module-rocrail/releases/tag/v0.1.0
   - It has `rocrail-0.1.0.tgz` attached. That file is built by `.github/workflows/release.yaml`.
-- **Branches:** `main` holds everything. `companion-rocrail-module` was fast-forwarded into `main` and is now just an old pointer you can delete.
+- **Branches:** `main` holds everything. The `companion-rocrail-module` branch has been merged and deleted.
 - **CI:** `.github/workflows/ci.yaml` runs on every push: type-check, 92 tests, package build.
 - **Hosts:** Rocrail and Companion 5.1.4 run on `garage.amaroq.net`. The Rocrail client port is 8051.
 - **Railroad crossing:** it reports to Rocrail directly from ESPHome (`/amaroq/hass/esphome/train-crossing.yaml`). It is not part of this repo.
