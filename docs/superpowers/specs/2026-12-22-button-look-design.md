@@ -27,13 +27,12 @@ When running trains, the user should be able to see a loco's state on the Stream
 
 ## Approaches
 
-1. **Speed bar drawn as an image** by a new advanced feedback that returns a raw RGBA pixel buffer and a position (`imageBuffer`, `imageBufferPosition`); arrows as text. **Chosen** (Claude's call, since the user handed over the how). It does not depend on the font, and it scales to whatever size Companion asks for, including the dial's screen strip.
+1. **Speed bar and arrows drawn as images** by new advanced feedbacks that return a raw RGBA pixel buffer and a position (`imageBuffer`, `imageBufferPosition`). **Chosen** (Claude's call, since the user handed over the how). It does not depend on the font, and it scales to whatever size Companion asks for, including the dial's screen strip.
 2. Speed bar as a text variable built from block characters (`▓▓▓░░`). This is simpler, but whether it draws correctly depends on Companion's font, and its resolution is coarse.
 3. Pre-made PNG icons for every speed step. These are heavy and inflexible. Rejected.
 
 ## Constraints and calls left to the builder
 
-- Arrow symbols are text, so the first step is to check on the user's Companion 5.1.4 that ▲ ▼ ◀ ▶ draw correctly. If they don't, fall back to drawing the arrows as images through the same mechanism.
-- The direction arrow comes from a new variable (`lc_<id>_arrow`: ▶ or ◀), so the preset text can reference it. The existing `lc_<id>_dir` (Forward/Reverse) stays for compatibility.
+- **Arrows are drawn too (builder's finding, 2026-12-22):** a Companion button has only one text size, so a text arrow could not be large while the loco name stays small. The arrows are therefore drawn as images, the fallback this design already allowed. This also removes the dependency on the font. The existing `lc_<id>_dir` variable (Forward/Reverse) stays.
 - The bar is drawn with no image library: the module fills an RGBA buffer itself. The bar's colours, height and margins are the builder's call. It should be readable on a 72 px button and fit under the speed number.
 - Presets keep their existing ids, so a user's preset list just updates. Old buttons on the deck are left alone.
