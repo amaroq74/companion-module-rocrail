@@ -41,6 +41,21 @@ Still open. Check these next time at the layout, and look here first if a bug tu
 1. **New button look (v0.1.4).** First look on 2026-12-22 found the arrow too big, the bar between text lines and the button number hidden; v0.1.4 fixes those. Check again on the deck. The user gives names two lines (e.g. `Amtrak\n298`).
 2. **Stream Deck + dial presets.** Check that the name and speed, the side arrow and the bar don't overlap on the strip. They use rotate left/right and press = stop. There is no tap-to-change-direction on the touch strip, because SDK 2.2 has no touch-strip event.
 
+### Official Bitfocus listing (paused 2026-12-22)
+
+Plan for getting the module into the Companion module store. Nothing is done yet.
+
+1. Request a repo in the Bitfocus Developer Portal (https://developer.bitfocus.io/, GitHub login). Ask for `rocrail-server` (repo `companion-module-rocrail-server`), with `rocrail-rocrail` as the fallback. Ask for a transfer of the existing repo so history, issues and tags are kept.
+2. Once the name is confirmed, change these:
+   - `companion/manifest.json`: `id` `rocrail-server`, `name` `Rocrail Server`, `legacyIds` `["rocrail"]`, and the `repository` and `bugs` URLs. Keep `shortname` `rocrail`, because the presets assume the connection label `rocrail` (`src/presets.ts`).
+   - `package.json`: `name` and `repository.url`.
+   - `README.md`: the title and the links.
+   Then lint, test and package, and check in Companion that the existing connection carries over through `legacyIds`.
+3. Point `origin` at the bitfocus repo (or push main and the tags to it).
+4. Tag `v0.2.0` and submit it in the portal (My Connections → Submit Version). Volunteers review it.
+
+The Bitfocus docs use yarn, and this project uses npm. Only switch if a reviewer asks.
+
 ### To do
 
 Deferred minor issues, not fixed yet (M-1, M-2, M-3, M-4, M-7 and M-9 were fixed in v0.1.1, M-5 in v0.1.2; M-8, the new button look, in v0.1.3). None left.:
