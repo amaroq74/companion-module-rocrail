@@ -115,6 +115,11 @@ export function buildActions(ctx: Ctx): CompanionActionDefinitions {
 			options: [lcField, { type: 'number', id: 'V', label: 'Speed', default: 0, min: 0, max: 500 }],
 			callback: onLoco((id, o) => ctx.speed.set(id, Number(o.V) || 0)),
 		},
+		loco_speed_percent: {
+			name: 'Loco: set speed (% of maximum)',
+			options: [lcField, { type: 'number', id: 'percent', label: 'Percent', default: 50, min: 0, max: 100 }],
+			callback: onLoco((id, o) => ctx.speed.set(id, (ctx.state.loco(id)!.Vmax * (Number(o.percent) || 0)) / 100)),
+		},
 		loco_speed_up: {
 			name: 'Loco: speed up',
 			options: [lcField, stepField],

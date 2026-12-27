@@ -53,6 +53,13 @@ test('one dial preset per loco with rotate actions', () => {
 	expect(d.steps[0].down[0].actionId).toBe('loco_stop')
 })
 
+test('pressing the loco speed gauge sets 50%', () => {
+	const { presets } = built()
+	expect(P(presets, 'lc_SP_6706_stop').steps[0].down).toEqual([
+		{ actionId: 'loco_speed_percent', options: { id: 'SP_6706', percent: 50 } },
+	])
+})
+
 test('power and all stop presets', () => {
 	const { presets } = built()
 	expect((presets['all_stop'] as unknown as AnyPreset).style.bgcolor).toBe(0xff0000)

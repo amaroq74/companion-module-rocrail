@@ -4,10 +4,10 @@
 
 ## Where things stand
 
-- **v0.1.5 is released:** https://github.com/amaroq74/companion-module-rocrail/releases/tag/v0.1.5 (presets set every option, e.g. arrow placement and speed step). v0.1.4 had the button look tweaks after the first real-deck test (smaller arrow, bar at the bottom, top bar kept). v0.1.3 added the new button look (M-8). v0.1.2 added M-5 function state; v0.1.1 fixed M-1, M-2, M-3, M-4, M-7, M-9. v0.1.0 was the live-tested release.
-  - It has `rocrail-0.1.5.tgz` attached. That file is built by `.github/workflows/release.yaml`.
+- **v0.1.6 is released:** https://github.com/amaroq74/companion-module-rocrail/releases/tag/v0.1.6 (pressing a loco's speed gauge sets 50%; new *set speed (% of maximum)* action). v0.1.5 made presets set every option, e.g. arrow placement and speed step. v0.1.4 had the button look tweaks after the first real-deck test (smaller arrow, bar at the bottom, top bar kept). v0.1.3 added the new button look (M-8). v0.1.2 added M-5 function state; v0.1.1 fixed M-1, M-2, M-3, M-4, M-7, M-9. v0.1.0 was the live-tested release.
+  - It has `rocrail-0.1.6.tgz` attached. That file is built by `.github/workflows/release.yaml`.
 - **Branches:** `main` holds everything. The `companion-rocrail-module` branch has been merged and deleted.
-- **CI:** `.github/workflows/ci.yaml` runs on every push: type-check, 131 tests, package build.
+- **CI:** `.github/workflows/ci.yaml` runs on every push: type-check, 140 tests, package build.
 - **Hosts:** Rocrail and Companion 5.1.4 run on `garage.amaroq.net`. The Rocrail client port is 8051.
 - **Railroad crossing:** it reports to Rocrail directly from ESPHome (`/amaroq/hass/esphome/train-crossing.yaml`). It is not part of this repo.
 - **Old relay:** `rrcntrl` was removed from `aliska` on 2026-12-21. The generic-mqtt Companion connection is still configured but dead; it can be deleted.
@@ -40,6 +40,8 @@ Still open. Check these next time at the layout, and look here first if a bug tu
 
 1. **New button look (v0.1.4).** First look on 2026-12-22 found the arrow too big, the bar between text lines and the button number hidden; v0.1.4 fixes those. Check again on the deck. The user gives names two lines (e.g. `Amtrak\n298`).
 2. **Stream Deck + dial presets.** Check that the name and speed, the side arrow and the bar don't overlap on the strip. They use rotate left/right and press = stop. There is no tap-to-change-direction on the touch strip, because SDK 2.2 has no touch-strip event.
+
+3. **Loco speed gauge press (v0.1.6).** Pressing the speed button in a loco's group of five now sets 50% of its maximum instead of stopping it. The dial press still stops the loco.
 
 ### Official Bitfocus listing (paused 2026-12-22)
 

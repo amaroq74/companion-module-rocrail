@@ -60,6 +60,21 @@ describe('actions', () => {
 		expect(ctx.state.loco('SP_6706')?.V).toBe(0)
 	})
 
+	test('loco_speed_percent sets a share of the loco maximum', async () => {
+		const ctx = testCtx()
+		ctx.state.apply({
+			kind: 'loco-list',
+			locos: [
+				{ id: 'K', V: 0, Vmode: 'kmh', Vmax: 160 },
+				{ id: 'P', V: 90, Vmode: 'percent' },
+			],
+		})
+		await run(ctx, 'loco_speed_percent', { id: 'K', percent: 50 })
+		await run(ctx, 'loco_speed_percent', { id: 'P', percent: 50 })
+		expect(ctx.state.loco('K')?.V).toBe(80)
+		expect(ctx.state.loco('P')?.V).toBe(50)
+	})
+
 	test('loco_dial_up uses dialStep 2', async () => {
 		const ctx = testCtx()
 		await run(ctx, 'loco_dial_up', { id: 'SP_6706' })

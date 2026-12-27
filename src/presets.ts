@@ -120,11 +120,11 @@ export function buildPresets(
 			nameTop,
 		)
 		presets[`lc_${v}_stop`] = button(
-			`${id} stop`,
+			`${id} speed (press = 50%)`,
 			`${id}${NL}${speedVar}`,
 			GREEN,
 			WHITE,
-			{ down: [act('loco_stop', { id })] },
+			{ down: [act('loco_speed_percent', { id, percent: 50 })] },
 			[stopped, bar],
 			// 14 px keeps a two-line name plus the speed clear of the bar; 'auto' could grow the text down over it.
 			{ alignment: 'center:top', size: '14' },

@@ -19,7 +19,7 @@ The connection status turns red when Rocrail is unreachable. The module reconnec
 
 - **Power:** on, off, toggle, emergency stop (all). Power off and emergency stop discard any speed change that is still waiting to be sent.
 - **Switch:** toggle, straight (closed), turnout (thrown).
-- **Loco:** set speed, speed up, speed down, stop (sent at once, overriding any pending dial value), toggle direction, forward, reverse, function (F0–F28: on, off or toggle). Speed and direction are always sent together.
+- **Loco:** set speed, set speed as a percentage of the loco's maximum, speed up, speed down, stop (sent at once, overriding any pending dial value), toggle direction, forward, reverse, function (F0–F28: on, off or toggle). Speed and direction are always sent together.
 - **Loco dial:** speed up and speed down by the dial step. These are meant for the *rotate right* and *rotate left* steps of a Stream Deck + dial.
 
 Speed is always sent as an absolute value from the module's own copy of the layout:
@@ -57,7 +57,7 @@ Names are built from the Rocrail ID. Characters other than letters, digits and `
 
 - **Power:** on, off, toggle, All Stop.
 - **Switches:** one toggle button per switch, which shows its state.
-- **Locos:** five buttons for each loco: direction (a drawn ▶ or ◀, amber when reversed), speed up (▲), speed/stop (the speed with a bar that fills with speed, red when stopped), speed down (▼), and lights (toggles F0, yellow when on).
+- **Locos:** five buttons for each loco: direction (a drawn ▶ or ◀, amber when reversed), speed up (▲), speed gauge (the speed with a bar that fills with speed, red when stopped; press to set 50% of the loco's maximum), speed down (▼), and lights (toggles F0, yellow when on).
 - **Dials (Stream Deck +):** one dial per loco. Rotate to change speed and press to stop. The screen above the dial shows the speed, a direction arrow and a speed bar.
 
 Buttons you already placed are copies and do not change when the presets do; drag in the new presets to get the new look.
