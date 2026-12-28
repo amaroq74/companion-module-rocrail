@@ -6,6 +6,8 @@ It talks directly to the Rocrail server over its TCP client protocol (default po
 
 See [`companion/HELP.md`](companion/HELP.md) for the actions, feedbacks, variables and presets.
 
+See the [project page](https://amaroq.com/ryan/rocrail-streamdeck/) for how I use it on my own layout.
+
 ## Requirements
 
 - Companion 5.1 or later (module API `@companion-module/base` 2.2)
