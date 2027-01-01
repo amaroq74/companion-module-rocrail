@@ -1,4 +1,4 @@
-# Project status (2026-12-22)
+# Project status (2027-01-01)
 
 **Live testing done:** the user tested v0.1.0 on garage and reports it works well.
 
@@ -43,11 +43,11 @@ Still open. Check these next time at the layout, and look here first if a bug tu
 
 3. **Loco speed gauge press (v0.1.6).** Pressing the speed button in a loco's group of five now sets 50% of its maximum instead of stopping it. The dial press still stops the loco.
 
-### Official Bitfocus listing (paused 2026-12-22)
+### Official Bitfocus listing (repo requested 2027-01-01, awaiting approval)
 
-Plan for getting the module into the Companion module store. Nothing is done yet.
+Plan for getting the module into the Companion module store. Step 1 is submitted; wait for Bitfocus to confirm the name and the repo (transfer or new) before starting step 2.
 
-1. Request a repo in the Bitfocus Developer Portal (https://developer.bitfocus.io/, GitHub login). Ask for `rocrail-server` (repo `companion-module-rocrail-server`), with `rocrail-rocrail` as the fallback. Ask for a transfer of the existing repo so history, issues and tags are kept.
+1. **Submitted 2027-01-01.** Request a repo in the Bitfocus Developer Portal (https://developer.bitfocus.io/, GitHub login). Ask for `rocrail-server` (repo `companion-module-rocrail-server`), with `rocrail-rocrail` as the fallback. Ask for a transfer of the existing repo so history, issues and tags are kept.
 2. Once the name is confirmed, change these:
    - `companion/manifest.json`: `id` `rocrail-server`, `name` `Rocrail Server`, `legacyIds` `["rocrail"]`, and the `repository` and `bugs` URLs. Keep `shortname` `rocrail`, because the presets assume the connection label `rocrail` (`src/presets.ts`).
    - `package.json`: `name` and `repository.url`.
